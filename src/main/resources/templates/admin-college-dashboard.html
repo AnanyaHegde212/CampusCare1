@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>College Admin Dashboard - CampusCare</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Nunito Sans', 'sans-serif'] },
+                    colors: { brand: '#FF5845', brandDark: '#164C38' }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-admin-premium.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-admin-queue-details.css}">
+    <style>[x-cloak] { display: none !important; }</style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+<body class="cc-admin-page cc-admin-page--college bg-slate-50 text-slate-800 antialiased min-h-screen" x-data="{ search: '', showModal: false, showPriorityModal: false, activeTicketId: null, activeDetailsId: null, currentPriority: '' }">
+    <th:block th:replace="~{fragments/admin-shell :: shell('college', 'overview')}"></th:block>
+    <script defer th:src="@{/js/campuscare-admin.js}"></script>
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-extrabold mb-2">Department Grievances Overview</h1>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="text-sm font-bold text-slate-500">Signed-in department:</span>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-900 text-sm font-extrabold"
+                      th:text="${adminDepartment}">ISE</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" aria-label="Configured academic departments">
+                <span class="text-xs font-bold text-slate-500 mr-1">Academic departments:</span>
+                <span th:each="dept : ${academicDepartments}"
+                      th:text="${dept}"
+                      class="px-2.5 py-1 rounded-full border text-xs font-bold"
+                      th:classappend="${dept == adminDepartment} ? ' bg-indigo-700 text-white border-indigo-700' : ' bg-white text-slate-600 border-slate-200'">CSE</span>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-slate-500 font-bold uppercase text-sm mb-2">Total Tickets</p>
+                <h3 class="text-4xl font-black text-indigo-900" th:text="${totalTickets}">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-slate-500 font-bold uppercase text-sm mb-2">Unassessed</p>
+                <h3 class="text-4xl font-black text-amber-500" th:text="${unassessedCount}">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-slate-500 font-bold uppercase text-sm mb-2">In Progress</p>
+                <h3 class="text-4xl font-black text-amber-600" th:text="${inProgressCount}">0</h3>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-slate-500 font-bold uppercase text-sm mb-2">Resolved</p>
+                <h3 class="text-4xl font-black text-emerald-600" th:text="${resolvedCount}">0</h3>
+            </div>
+        </div>
+
+        <div th:if="${param.success}" class="bg-emerald-50 text-emerald-800 p-4 rounded-xl mb-6 flex items-center gap-3">
+            <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i> Status successfully updated.
+        </div>
+
+        <div th:if="${param.priorityUpdated}" class="bg-indigo-50 text-indigo-800 p-4 rounded-xl mb-6 flex items-center gap-3 border border-indigo-200">
+            <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> Priority and SLA deadline successfully updated with audit record.
+        </div>
+
+        <!-- Tickets -->
+        <div id="cc-admin-queue" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h2 class="text-xl font-bold">Ticket Queue</h2>
+                <div class="relative w-64">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+                    <input type="text" x-model="search" placeholder="Search ID or Title..." class="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm cc-hostel-queue-table">
+                    <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+                        <tr>
+                            <th class="px-6 py-4">Ticket / Priority</th>
+                            <th class="px-6 py-4">Student Information</th>
+                            <th class="px-6 py-4">Complaint Details</th>
+                            <th class="px-6 py-4">Status &amp; SLA</th>
+                            <th class="px-6 py-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr th:each="t : ${tickets}" class="hover:bg-slate-50 transition"
+                            th:attr="data-search=|#CC-${t.id} ${t.title} ${t.studentName} ${t.accusedAdminName} ${t.collegeBlock} ${t.classroomOrLab} ${t.roomNo} ${t.category} ${t.concernCategory}|"
+                            x-show="($el.dataset.search || '').toLowerCase().includes(search.toLowerCase())">
+                            <td class="px-6 py-4 cc-hostel-ticket-cell">
+                                <span class="font-black text-slate-800 block mb-2">#CC-<span th:text="${t.id}">ID</span></span>
+                                <span th:if="${t.isEscalated()}" class="text-xs font-bold text-white bg-red-600 px-2 py-0.5 rounded block w-fit mb-1">ESCALATED</span>
+                                <span th:if="${t.priority == null}" class="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded inline-block">UNASSESSED</span>
+                                <span th:if="${t.priority != null and t.priority.name() == 'CRITICAL'}" class="text-xs font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded inline-block">CRITICAL</span>
+                                <span th:if="${t.priority != null and t.priority.name() == 'HIGH'}" class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded inline-block">HIGH</span>
+                                <span th:if="${t.priority != null and t.priority.name() == 'MEDIUM'}" class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded inline-block">MEDIUM</span>
+                                <span th:if="${t.priority != null and t.priority.name() == 'LOW'}" class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded inline-block">LOW</span>
+                            </td>
+                            <td class="px-6 py-4 cc-hostel-student-cell">
+                                <div th:if="${t.anonymous}" class="font-bold text-slate-700"><i data-lucide="shield-check" class="inline w-3 h-3 mr-1"></i>Anonymous Student</div>
+                                <div th:unless="${t.anonymous}">
+                                    <div class="font-bold text-slate-900" th:text="${t.studentName != null and !#strings.isEmpty(t.studentName) ? t.studentName : 'Name not available'}">Name</div>
+                                    <div class="text-xs text-slate-500" th:if="${t.email != null and !#strings.isEmpty(t.email)}"><i data-lucide="mail" class="inline w-3 h-3 mr-1"></i><span th:text="${t.email}">Email</span></div>
+                                    <div class="text-xs text-slate-500" th:if="${t.phoneNo != null and !#strings.isEmpty(t.phoneNo)}"><i data-lucide="phone" class="inline w-3 h-3 mr-1"></i><span th:text="${t.phoneNo}">Phone</span></div>
+                                </div>
+                                <div class="cc-hostel-location-lines">
+                                    <span><i data-lucide="building-2" class="inline w-3 h-3 mr-1"></i>Block: <strong th:text="${t.collegeBlock != null and !#strings.isEmpty(t.collegeBlock) ? t.collegeBlock : (t.hostelBlock != null and !#strings.isEmpty(t.hostelBlock) ? t.hostelBlock : 'Not provided')}">Not provided</strong></span>
+                                    <span><i data-lucide="door-closed" class="inline w-3 h-3 mr-1"></i>Room / Lab: <strong th:text="${t.classroomOrLab != null and !#strings.isEmpty(t.classroomOrLab) ? t.classroomOrLab : (t.roomNo != null and !#strings.isEmpty(t.roomNo) ? t.roomNo : 'Not provided')}">Not provided</strong></span>
+                                    <span th:if="${t.academicDepartment != null and !#strings.isEmpty(t.academicDepartment)}">Department: <strong th:text="${t.academicDepartment}">Department</strong></span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 cc-hostel-complaint-cell">
+                                <div class="flex flex-wrap gap-1 mb-2">
+                                    <span class="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded" th:text="${t.grievanceType != null ? t.grievanceType : 'Type not specified'}">Type</span>
+                                    <span class="text-xs font-bold text-brand bg-blue-50 px-2 py-0.5 rounded" th:text="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE' ? (t.concernCategory != null and !#strings.isEmpty(t.concernCategory) ? t.concernCategory : 'Administrative concern') : (t.category != null and !#strings.isEmpty(t.category) ? t.category : 'Category not provided')}">Category</span>
+                                </div>
+                                <div class="font-bold text-slate-900 mb-1" th:text="${t.title}">Title</div>
+                                <div class="text-xs text-slate-500 cc-hostel-description" th:text="${t.description}">Description</div>
+                                <div th:if="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE'}" class="cc-hostel-accused-panel">
+                                    <span class="cc-hostel-accused-label"><i data-lucide="user-round-alert" class="inline w-3 h-3 mr-1"></i>Shared Administrative Complaint · Accused Administrator</span>
+                                    <strong th:text="${t.accusedAdminName != null and !#strings.isEmpty(t.accusedAdminName) ? t.accusedAdminName : 'Not specified by student'}">Administrator name</strong>
+                                    <small th:text="${(t.accusedAdminDesignation != null and !#strings.isEmpty(t.accusedAdminDesignation) ? t.accusedAdminDesignation : 'Designation not provided') + ' · ' + (t.administrativeDepartment != null and !#strings.isEmpty(t.administrativeDepartment) ? t.administrativeDepartment : 'Department not provided')}">Designation · Department</small>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 cc-hostel-status-cell">
+                                <span class="font-bold px-3 py-1 rounded-full text-xs inline-block mb-2"
+                                      th:classappend="${t.status != null and t.status.name() == 'RESOLVED'} ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                      th:text="${t.status != null ? t.status : 'Not assigned'}">Status</span>
+                                <small class="text-xs text-slate-500 block">SLA deadline</small>
+                                <strong class="text-xs text-slate-700 block mt-1" th:text="${t.slaDeadline != null ? #temporals.format(t.slaDeadline, 'dd MMM yyyy, HH:mm') : 'Not assigned'}">Not assigned</strong>
+                                <small class="text-xs text-amber-600 italic block mt-1" th:if="${t.priority == null}">Pending assessment</small>
+                                <small class="text-xs text-red-600 font-bold block mt-1" th:if="${t.priority != null and (t.isEscalated() or t.overdue)}" th:text="${t.isEscalated() ? 'Escalated' : 'Overdue'}">Overdue</small>
+                                <small class="text-xs text-emerald-600 font-bold block mt-1" th:if="${t.status != null and t.status.name() == 'RESOLVED'}">Resolved</small>
+                            </td>
+                            <td class="px-6 py-4 text-right cc-hostel-actions-cell">
+                                <div class="flex flex-col items-end gap-2">
+                                    <button type="button" th:attr="data-ticket-id=${t.id}" @click="activeDetailsId = $el.dataset.ticketId"
+                                            class="text-slate-700 hover:text-slate-950 font-bold text-xs bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-lg transition whitespace-nowrap">
+                                        <i data-lucide="eye" class="inline w-3.5 h-3.5 mr-1"></i>View Details
+                                    </button>
+                                    <button th:data-id="${t.id}" th:data-priority="${t.priority != null ? t.priority.name() : ''}"
+                                            @click="activeTicketId = $el.dataset.id; currentPriority = $el.dataset.priority; showPriorityModal = true"
+                                            class="text-indigo-600 hover:text-indigo-900 font-bold text-xs bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg transition whitespace-nowrap">
+                                        Assign Priority
+                                    </button>
+                                    <button th:data-id="${t.id}" @click="activeTicketId = $el.dataset.id; showModal = true"
+                                            class="text-brand hover:text-brandDark font-bold text-xs bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-lg transition whitespace-nowrap">
+                                        Update Status
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(tickets)}">
+                            <td colspan="5" class="text-center py-6 text-slate-400">No grievances found for this department.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Read-only complaint details: rendered from existing Grievance fields. -->
+    <div th:each="t : ${tickets}" th:attr="data-ticket-id=${t.id}, aria-label=|Complaint details for ticket CC-${t.id}|"
+         x-cloak x-show="activeDetailsId === $el.dataset.ticketId"
+         class="cc-hostel-details-overlay fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-3 sm:p-5" role="dialog" aria-modal="true">
+        <div class="cc-hostel-details-backdrop fixed inset-0 bg-slate-950/60" @click="activeDetailsId = null"></div>
+        <div class="cc-hostel-details-centering relative flex min-h-0 w-full items-center justify-center p-0">
+            <div class="cc-hostel-details-dialog relative my-auto flex w-full max-w-[920px] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+                <div class="cc-hostel-details-header flex shrink-0 items-center justify-between gap-4 px-5 py-3 sm:px-6">
+                    <div><span class="text-[10px] font-extrabold tracking-[.18em] text-blue-100 uppercase">CampusCare · Complete case record</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Complaint Details · #CC-<span th:text="${t.id}">ID</span></h2></div>
+                    <button type="button" @click="activeDetailsId = null" class="w-9 h-9 rounded-full bg-white/15 text-white hover:bg-white/25" aria-label="Close details"><i data-lucide="x" class="w-5 h-5 mx-auto"></i></button>
+                </div>
+                <div class="cc-hostel-details-body min-h-0 flex-1 overflow-y-auto bg-slate-50 px-4 py-4 sm:px-5 sm:py-4 space-y-3">
+                    <section class="cc-hostel-details-section">
+                        <div class="cc-hostel-details-section-title"><span><i data-lucide="user-round" class="w-4 h-4"></i></span><h3>Student Details</h3></div>
+                        <div th:if="${t.anonymous}" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"><i data-lucide="shield-check" class="inline w-4 h-4 mr-1"></i><strong>Anonymous submission.</strong> The student's identifying information is hidden according to the anonymity setting.</div>
+                        <div th:unless="${t.anonymous}" class="cc-hostel-details-grid">
+                            <div class="cc-hostel-detail-item"><small>Student Name</small><strong th:text="${t.studentName != null and !#strings.isEmpty(t.studentName) ? t.studentName : 'Not provided'}">Name</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Email</small><strong th:text="${t.email != null and !#strings.isEmpty(t.email) ? t.email : 'Not provided'}">Email</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Contact Number</small><strong th:text="${t.phoneNo != null and !#strings.isEmpty(t.phoneNo) ? t.phoneNo : 'Not provided'}">Phone</strong></div>
+                        </div>
+                        <div class="cc-hostel-details-grid mt-3">
+                            <div class="cc-hostel-detail-item"><small>Block</small><strong th:text="${t.collegeBlock != null and !#strings.isEmpty(t.collegeBlock) ? t.collegeBlock : (t.hostelBlock != null and !#strings.isEmpty(t.hostelBlock) ? t.hostelBlock : 'Not provided')}">Block</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Room Number</small><strong th:text="${t.roomNo != null and !#strings.isEmpty(t.roomNo) ? t.roomNo : 'Not provided'}">Room</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Classroom / Lab</small><strong th:text="${t.classroomOrLab != null and !#strings.isEmpty(t.classroomOrLab) ? t.classroomOrLab : 'Not provided'}">Classroom</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Academic Department</small><strong th:text="${t.academicDepartment != null and !#strings.isEmpty(t.academicDepartment) ? t.academicDepartment : 'Not provided'}">Department</strong></div>
+                        </div>
+                    </section>
+                    <section class="cc-hostel-details-section">
+                        <div class="cc-hostel-details-section-title"><span><i data-lucide="file-text" class="w-4 h-4"></i></span><h3>Complaint Details</h3></div>
+                        <div class="cc-hostel-details-grid">
+                            <div class="cc-hostel-detail-item"><small>Complaint ID</small><strong th:text="${'CC-' + t.id}">ID</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Complaint Type</small><strong th:text="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE' ? 'Shared Administrative Complaint' : (t.grievanceType != null ? t.grievanceType : 'Not specified')}">Type</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Category</small><strong th:text="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE' ? (t.concernCategory != null and !#strings.isEmpty(t.concernCategory) ? t.concernCategory : 'Not provided') : (t.category != null and !#strings.isEmpty(t.category) ? t.category : 'Not provided')}">Category</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Title</small><strong th:text="${t.title}">Title</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Submission Date</small><strong th:text="${t.createdAt != null ? #temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm') : 'Not available'}">Date</strong></div>
+                        </div>
+                        <div class="cc-hostel-description-full mt-3" th:text="${t.description}">Full complaint description</div>
+                    </section>
+                    <section th:if="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE'}" class="cc-hostel-details-section cc-hostel-details-accused">
+                        <div class="cc-hostel-details-section-title"><span><i data-lucide="user-round-alert" class="w-4 h-4"></i></span><h3>Administrator Being Complained About</h3></div>
+                        <div class="cc-hostel-details-grid">
+                            <div class="cc-hostel-detail-item"><small>Accused Administrator</small><strong th:text="${t.accusedAdminName != null and !#strings.isEmpty(t.accusedAdminName) ? t.accusedAdminName : 'Not specified by student'}">Name</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Designation / Role</small><strong th:text="${t.accusedAdminDesignation != null and !#strings.isEmpty(t.accusedAdminDesignation) ? t.accusedAdminDesignation : 'Not provided'}">Designation</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Department</small><strong th:text="${t.administrativeDepartment != null and !#strings.isEmpty(t.administrativeDepartment) ? t.administrativeDepartment : 'Not provided'}">Department</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Concern Category</small><strong th:text="${t.concernCategory != null and !#strings.isEmpty(t.concernCategory) ? t.concernCategory : 'Not provided'}">Concern</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Incident Date</small><strong th:text="${t.incidentDate != null and !#strings.isEmpty(t.incidentDate) ? t.incidentDate : 'Not provided'}">Date</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Incident Location</small><strong th:text="${t.incidentLocation != null and !#strings.isEmpty(t.incidentLocation) ? t.incidentLocation : 'Not provided'}">Location</strong></div>
+                        </div>
+                    </section>
+                    <section class="cc-hostel-details-section">
+                        <div class="cc-hostel-details-section-title"><span><i data-lucide="clipboard-list" class="w-4 h-4"></i></span><h3>Management Details</h3></div>
+                        <div class="cc-hostel-details-grid">
+                            <div class="cc-hostel-detail-item"><small>Priority</small><strong th:text="${t.priority != null ? t.priority : 'Awaiting assessment'}">Priority</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Current Status</small><strong th:text="${t.status != null ? t.status : 'Not assigned'}">Status</strong></div>
+                            <div class="cc-hostel-detail-item"><small>SLA Deadline</small><strong th:text="${t.slaDeadline != null ? #temporals.format(t.slaDeadline, 'dd MMM yyyy, HH:mm') : 'Not assigned'}">SLA</strong></div>
+                            <div class="cc-hostel-detail-item"><small>SLA / Escalation</small><strong th:text="${t.isEscalated() ? 'Escalated' : (t.overdue ? 'Overdue' : (t.status != null and t.status.name() == 'RESOLVED' ? 'Resolved' : (t.priority == null ? 'Pending assessment' : 'Within SLA')))}">SLA state</strong></div>
+                            <div class="cc-hostel-detail-item"><small>Assigned Handler</small><strong th:text="${t.sharedAdminClaimedBy != null and !#strings.isEmpty(t.sharedAdminClaimedBy) ? t.sharedAdminClaimedBy : (t.assignedReviewer != null and !#strings.isEmpty(t.assignedReviewer) ? t.assignedReviewer : 'Not assigned')}">Not assigned</strong></div>
+                        </div>
+                    </section>
+                    <section class="cc-hostel-details-section">
+                        <div class="cc-hostel-details-section-title"><span><i data-lucide="paperclip" class="w-4 h-4"></i></span><h3>Student-Uploaded Evidence</h3></div>
+                        <div th:if="${!#lists.isEmpty(t.studentEvidenceAttachments)}" class="flex flex-wrap gap-2">
+                            <a th:each="att : ${t.studentEvidenceAttachments}" th:href="@{/attachments/{id}(id=${att.id})}" target="_blank" rel="noopener noreferrer" class="cc-hostel-attachment-link">
+                                <i th:if="${att.isImage()}" data-lucide="image" class="w-4 h-4"></i><i th:if="${att.isPdf()}" data-lucide="file-pdf" class="w-4 h-4"></i><i th:if="${!att.isImage() and !att.isPdf()}" data-lucide="file" class="w-4 h-4"></i>
+                                <span th:text="${att.originalFileName}">Attachment</span>
+                            </a>
+                        </div>
+                        <p th:if="${#lists.isEmpty(t.studentEvidenceAttachments)}" class="text-sm text-slate-500 mb-0">No supporting evidence was attached.</p>
+                    </section>
+                </div>
+                <div class="flex shrink-0 justify-end px-5 py-3 border-t border-slate-200 bg-white"><button type="button" @click="activeDetailsId = null" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Close details</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Modal -->
+    <div x-show="showModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div x-show="showModal" x-transition.opacity class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" @click="showModal = false"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div x-show="showModal" x-transition class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+                <form action="/admin/grievance/update" method="POST" enctype="multipart/form-data">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+  
+                    
+                    <input type="hidden" name="sourceDept" value="COLLEGE">
+                    <input type="hidden" name="id" :value="activeTicketId">
+                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <h3 class="text-lg leading-6 font-bold text-slate-900 mb-4">Update Grievance Status</h3>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">New Status</label>
+                            <select name="status" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-2.5 border" required>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="RESOLVED">Resolved</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Action Taken Remarks</label>
+                            <textarea name="actionTakenRemarks" rows="3" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 p-3 border text-sm" placeholder="Detail the resolution or current progress..." required></textarea>
+                            <p class="text-xs text-slate-500 mt-1">If marked as Resolved, these remarks will be emailed to the student.</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Resolution Proof Attachment (Optional)</label>
+                            <input type="file" name="attachment" accept="image/png, image/jpeg, application/pdf" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                            <p class="text-xs text-slate-500 mt-1">Upload completion photo or signed work order (JPG, PNG, PDF - Max 5MB).</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-5 py-2.5 bg-indigo-600 text-base font-bold text-white hover:bg-indigo-700 sm:ml-3 sm:w-auto sm:text-sm">Update Ticket</button>
+                        <button type="button" @click="showModal = false" class="mt-3 w-full inline-flex justify-center rounded-lg border border-slate-300 shadow-sm px-5 py-2.5 bg-white text-base font-bold text-slate-700 hover:bg-slate-50 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Assignment Modal -->
+    <div x-show="showPriorityModal" style="display: none;" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div x-show="showPriorityModal" x-transition.opacity class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" @click="showPriorityModal = false"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+            <div x-show="showPriorityModal" x-transition class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md w-full">
+                <form action="/admin/grievance/priority" method="POST">
+  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+  
+                    
+                    <input type="hidden" name="sourceDept" value="COLLEGE">
+                    <input type="hidden" name="id" :value="activeTicketId">
+                    <div class="bg-white px-5 pt-5 pb-4">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="shield-alert" class="w-5 h-5 text-indigo-600"></i> Assign / Change Priority
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">
+                            Select priority level for this college grievance. SLA deadlines will be calculated automatically based on the original submission date.
+                        </p>
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Priority Level <span class="text-red-500">*</span></label>
+                            <select name="priority" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-medium focus:ring-indigo-500 focus:border-indigo-500" required>
+                                <option value="" disabled :selected="!currentPriority">Select Priority</option>
+                                <option value="LOW" :selected="currentPriority === 'LOW'">Low (7 Days SLA)</option>
+                                <option value="MEDIUM" :selected="currentPriority === 'MEDIUM'">Medium (5 Days SLA)</option>
+                                <option value="HIGH" :selected="currentPriority === 'HIGH'">High (2 Days SLA)</option>
+                                <option value="CRITICAL" :selected="currentPriority === 'CRITICAL'">Critical (24 Hours SLA)</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Mandatory Reason / Justification <span class="text-red-500">*</span></label>
+                            <textarea name="reason" rows="3" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="Provide justification for this priority rating (recorded in audit log)..." required minlength="5"></textarea>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 px-5 py-3 sm:flex sm:flex-row-reverse gap-2">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg px-4 py-2 bg-indigo-600 text-sm font-bold text-white hover:bg-indigo-700 sm:w-auto">Save Priority</button>
+                        <button type="button" @click="showPriorityModal = false" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-lg border border-slate-300 px-4 py-2 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 sm:w-auto">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>lucide.createIcons();</script>
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+</html>

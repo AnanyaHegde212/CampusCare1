@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dept Admin Dashboard - CampusCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background: #f4f7fb;
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .escalated-row {
+            background-color: #fff1f2 !important;
+            border-left: 4px solid #e11d48 !important;
+        }
+
+        .overdue-row {
+            background-color: #fee2e2 !important;
+        }
+
+        .attachment-thumb {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            transition: transform 0.2s;
+        }
+
+        .attachment-thumb:hover {
+            transform: scale(1.05);
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-admin-premium.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-targeted-improvements.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-admin-queue-details.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+
+<body class="cc-admin-page cc-admin-page--dept">
+    <th:block th:replace="~{fragments/admin-shell :: shell('dept', 'overview')}"></th:block>
+    <script defer th:src="@{/js/campuscare-admin.js}"></script>
+    <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Department Admin Dashboard</h2>
+                <p class="text-muted mb-0">Manage and resolve assigned student grievances with audit trail</p>
+            </div>
+            <div class="d-flex gap-2">
+                <span class="badge bg-primary align-self-center" th:text="${adminDepartment}">Department</span>
+            </div>
+        </div>
+
+        <section class="cc-admin-dept-kpis" aria-label="Department complaint summary">
+            <article class="cc-admin-dept-kpi">
+                <span class="cc-admin-dept-kpi-icon">▤</span>
+                <div><small>Total complaints</small><strong th:text="${#lists.size(grievances)}">0</strong></div>
+            </article>
+            <article class="cc-admin-dept-kpi cc-admin-dept-kpi--warning">
+                <span class="cc-admin-dept-kpi-icon">◷</span>
+                <div><small>Awaiting assessment</small><strong th:text="${#lists.size(grievances.?[priority == null])}">0</strong></div>
+            </article>
+            <article class="cc-admin-dept-kpi cc-admin-dept-kpi--blue">
+                <span class="cc-admin-dept-kpi-icon">↻</span>
+                <div><small>In progress</small><strong th:text="${#lists.size(grievances.?[status != null and status.name() == 'IN_PROGRESS'])}">0</strong></div>
+            </article>
+            <article class="cc-admin-dept-kpi cc-admin-dept-kpi--success">
+                <span class="cc-admin-dept-kpi-icon">✓</span>
+                <div><small>Resolved</small><strong th:text="${#lists.size(grievances.?[status != null and status.name() == 'RESOLVED'])}">0</strong></div>
+            </article>
+        </section>
+
+        <div th:if="${param.updated}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> Ticket status updated and forwarded for verification.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div th:if="${param.priorityUpdated}" class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="bi bi-shield-check me-2"></i> Grievance priority updated successfully with audit trail.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="btn-group" role="group" aria-label="Ticket Filter">
+                <button type="button" class="btn btn-outline-primary active" id="btnFilterAll" onclick="applyTicketFilter('all')">
+                    All Tickets (<span th:text="${#lists.size(grievances)}">0</span>)
+                </button>
+                <button type="button" class="btn btn-outline-danger" id="btnFilterEscalated" onclick="applyTicketFilter('escalated')">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Escalated Only 
+                    (<span th:text="${#lists.size(grievances.?[isEscalated])}">0</span>)
+                </button>
+            </div>
+            <div>
+                <input type="text" id="searchInput" onkeyup="searchTable()" class="form-control form-control-sm" placeholder="Search ticket # or title...">
+            </div>
+        </div>
+
+        <div id="cc-admin-queue" class="card p-4">
+            <div class="table-responsive cc-queue-table-wrap">
+                <table class="table table-hover align-middle" id="grievanceTable">
+                    <thead>
+                        <tr>
+                            <th>Ticket / Priority</th>
+                            <th>Student Information</th>
+                            <th>Complaint Details</th>
+                            <th>Status &amp; SLA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="g : ${grievances}"
+                            th:attr="data-escalated=${g.isEscalated()}"
+                            th:classappend="${g.isEscalated()} ? 'escalated-row' : (${g.overdue} ? 'overdue-row' : '')">
+                            <td class="cc-queue-ticket-cell">
+                                <strong class="cc-queue-ticket-id">#CC-<span th:text="${g.id}"></span></strong>
+                                <span th:if="${g.priority == null}" class="badge bg-warning text-dark">UNASSESSED</span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'CRITICAL'}" class="badge bg-danger">CRITICAL</span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'HIGH'}" class="badge bg-warning text-dark">HIGH</span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'MEDIUM'}" class="badge bg-primary">MEDIUM</span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'LOW'}" class="badge bg-secondary">LOW</span>
+                                <span th:if="${g.isEscalated()}" class="badge bg-danger-subtle text-danger border border-danger-subtle">Escalated</span>
+                            </td>
+                            <td class="cc-queue-student-cell">
+                                <div th:if="${g.anonymous}" class="cc-queue-student-name"><i class="bi bi-shield-lock me-1"></i>Anonymous Student</div>
+                                <div th:unless="${g.anonymous}">
+                                    <div class="cc-queue-student-name" th:text="${g.studentName != null and !#strings.isEmpty(g.studentName) ? g.studentName : 'Name not available'}">Student name</div>
+                                    <div class="cc-queue-meta" th:if="${g.email != null and !#strings.isEmpty(g.email)}"><i class="bi bi-envelope me-1"></i><span th:text="${g.email}">Email</span></div>
+                                    <div class="cc-queue-meta" th:if="${g.phoneNo != null and !#strings.isEmpty(g.phoneNo)}"><i class="bi bi-telephone me-1"></i><span th:text="${g.phoneNo}">Phone</span></div>
+                                </div>
+                                <div class="cc-queue-location">
+                                    <span><i class="bi bi-building me-1"></i>Block: <strong th:text="${g.hostelBlock != null and !#strings.isEmpty(g.hostelBlock) ? g.hostelBlock : (g.collegeBlock != null and !#strings.isEmpty(g.collegeBlock) ? g.collegeBlock : 'Not provided')}">Not provided</strong></span>
+                                    <span><i class="bi bi-door-closed me-1"></i>Room: <strong th:text="${g.roomNo != null and !#strings.isEmpty(g.roomNo) ? g.roomNo : (g.classroomOrLab != null and !#strings.isEmpty(g.classroomOrLab) ? g.classroomOrLab : 'Not provided')}">Not provided</strong></span>
+                                </div>
+                            </td>
+                            <td class="cc-queue-complaint-cell">
+                                <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                    <span class="badge bg-light text-dark border" th:text="${g.grievanceType != null ? g.grievanceType : 'Type not specified'}">Type</span>
+                                    <span class="badge bg-primary-subtle text-primary" th:text="${g.grievanceType != null and g.grievanceType.name() == 'ADMINISTRATIVE' ? (g.concernCategory != null and !#strings.isEmpty(g.concernCategory) ? g.concernCategory : 'Administrative concern') : (g.category != null and !#strings.isEmpty(g.category) ? g.category : 'Category not provided')}">Category</span>
+                                </div>
+                                <strong class="cc-queue-complaint-title" th:text="${g.title}">Complaint title</strong>
+                                <p class="cc-queue-complaint-description" th:text="${#strings.abbreviate(g.description, 135)}">Complaint description</p>
+                                <div th:if="${g.grievanceType != null and g.grievanceType.name() == 'ADMINISTRATIVE'}" class="cc-queue-accused-panel">
+                                    <span class="cc-queue-accused-eyebrow"><i class="bi bi-person-exclamation me-1"></i>Shared Administrative Complaint · Accused Administrator</span>
+                                    <strong class="cc-queue-accused-name" th:text="${g.accusedAdminName != null and !#strings.isEmpty(g.accusedAdminName) ? g.accusedAdminName : 'Not specified by student'}">Administrator name</strong>
+                                    <span class="cc-queue-accused-meta" th:text="${(g.accusedAdminDesignation != null and !#strings.isEmpty(g.accusedAdminDesignation) ? g.accusedAdminDesignation : 'Designation not provided') + ' · ' + (g.administrativeDepartment != null and !#strings.isEmpty(g.administrativeDepartment) ? g.administrativeDepartment : 'Department not provided')}">Designation · Department</span>
+                                </div>
+                                <div th:if="${!#lists.isEmpty(g.studentEvidenceAttachments)}" class="cc-queue-evidence">
+                                    <span class="cc-queue-evidence-label"><i class="bi bi-paperclip me-1"></i>Evidence</span>
+                                    <span th:each="att : ${g.studentEvidenceAttachments}" class="cc-queue-evidence-chip">
+                                        <i th:if="${att.isImage()}" class="bi bi-image"></i>
+                                        <i th:if="${att.isPdf()}" class="bi bi-file-earmark-pdf"></i>
+                                        <i th:if="${!att.isImage() and !att.isPdf()}" class="bi bi-file-earmark"></i>
+                                        <span th:text="${att.originalFileName}">Attachment</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="cc-queue-status-cell">
+                                <span class="badge bg-secondary" th:text="${g.status != null ? g.status : 'Not assigned'}">Status</span>
+                                <div class="cc-queue-meta mt-2">SLA deadline</div>
+                                <strong class="cc-queue-deadline" th:text="${g.slaDeadline != null ? #temporals.format(g.slaDeadline, 'dd MMM yyyy, HH:mm') : 'Not assigned'}">Not assigned</strong>
+                                <span th:if="${g.priority == null}" class="cc-queue-sla-state cc-queue-sla-state--pending">Pending assessment</span>
+                                <span th:if="${g.priority != null and g.isEscalated()}" class="cc-queue-sla-state cc-queue-sla-state--danger">Escalated</span>
+                                <span th:if="${g.priority != null and !g.isEscalated() and g.overdue}" class="cc-queue-sla-state cc-queue-sla-state--danger">Overdue</span>
+                                <span th:if="${g.status != null and g.status.name() == 'RESOLVED'}" class="cc-queue-sla-state cc-queue-sla-state--success">Resolved</span>
+                                <span th:if="${g.status != null and g.status.name() != 'RESOLVED' and g.priority != null and !g.isEscalated() and !g.overdue}" class="cc-queue-sla-state cc-queue-sla-state--success">Within SLA</span>
+                            </td>
+                            <td>
+                                <div class="cc-admin-table-actions">
+                                    <button type="button" class="btn btn-sm cc-details-trigger" data-bs-toggle="modal"
+                                        th:data-bs-target="'#detailsModal' + ${g.id}" title="View complete complaint details">
+                                        <i class="bi bi-eye me-1"></i> Details
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
+                                        th:data-bs-target="'#priorityModal' + ${g.id}" title="Assign / Change Priority">
+                                        <i class="bi bi-shield-check"></i>
+                                    </button>
+                                    <button th:if="${g.status != null and (g.status.name() == 'PENDING' || g.status.name() == 'IN_PROGRESS' || g.status.name() == 'ESCALATED')}"
+                                        type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                        th:data-bs-target="'#actionModal' + ${g.id}">
+                                        <i class="bi bi-tools me-1"></i> Action
+                                    </button>
+                                    <span th:if="${g.status != null and g.status.name() == 'AWAITING_VERIFICATION'}" class="badge bg-info text-dark">Awaiting Student</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(grievances)}">
+                            <td colspan="5" class="text-center py-4 text-muted">No tickets found in your department queue.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Read-only, complete complaint details. The list is already filtered by the existing DeptAdminController/service authorization. -->
+        <div th:each="g : ${grievances}" class="modal fade cc-grievance-details-modal"
+             th:id="'detailsModal' + ${g.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <span class="cc-details-eyebrow">CAMPUSCARE · COMPLETE CASE RECORD</span>
+                            <h5 class="modal-title mb-0">Grievance Details · #CC-<span th:text="${g.id}"></span></h5>
+                        </div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <section class="cc-details-section">
+                            <div class="cc-details-section-heading">
+                                <span><i class="bi bi-person-badge"></i></span><h6>Student Information</h6>
+                            </div>
+                            <div th:if="${g.anonymous}" class="cc-anonymous-notice">
+                                <i class="bi bi-shield-lock-fill"></i>
+                                <span><strong>Anonymous submission.</strong> The student's name, email and phone number are hidden in accordance with the anonymity setting.</span>
+                            </div>
+                            <div th:unless="${g.anonymous}" class="cc-details-grid">
+                                <div class="cc-detail-item"><small>Student Name</small><strong th:text="${g.studentName != null and !#strings.isEmpty(g.studentName) ? g.studentName : 'Not available'}">Student</strong></div>
+                                <div class="cc-detail-item"><small>Email</small><strong th:text="${g.email != null and !#strings.isEmpty(g.email) ? g.email : 'Not available'}">Email</strong></div>
+                                <div class="cc-detail-item"><small>Phone</small><strong th:text="${g.phoneNo != null and !#strings.isEmpty(g.phoneNo) ? g.phoneNo : 'Not available'}">Phone</strong></div>
+                            </div>
+                        </section>
+
+                        <section class="cc-details-section">
+                            <div class="cc-details-section-heading">
+                                <span><i class="bi bi-ticket-detailed"></i></span><h6>Grievance Overview</h6>
+                            </div>
+                            <div class="cc-details-grid">
+                                <div class="cc-detail-item"><small>Grievance ID</small><strong th:text="${'CC-' + g.id}">CC-ID</strong></div>
+                                <div class="cc-detail-item"><small>Complaint Type</small><strong th:text="${g.grievanceType != null and g.grievanceType.name() == 'ADMINISTRATIVE' ? 'Shared Administrative Complaint' : (g.grievanceType != null ? g.grievanceType : 'Not specified')}">Type</strong></div>
+                                <div class="cc-detail-item"><small>Category</small><strong th:text="${g.grievanceType != null and g.grievanceType.name() == 'ADMINISTRATIVE' ? (g.concernCategory != null and !#strings.isEmpty(g.concernCategory) ? g.concernCategory : 'Not specified by student') : (g.category != null and !#strings.isEmpty(g.category) ? g.category : 'Not specified')}">Category</strong></div>
+                                <div class="cc-detail-item"><small>Assigned Department</small><strong th:text="${g.assignedDepartment != null ? g.assignedDepartment : (g.academicDepartment != null ? g.academicDepartment : (g.department != null ? g.department : 'Not specified'))}">Department</strong></div>
+                                <div class="cc-detail-item"><small>Submission Date</small><strong th:text="${g.createdAt != null ? #temporals.format(g.createdAt, 'dd MMM yyyy, HH:mm') : 'Not available'}">Date</strong></div>
+                                <div class="cc-detail-item"><small>Anonymous</small><strong th:text="${g.anonymous ? 'Yes' : 'No'}">No</strong></div>
+                            </div>
+                        </section>
+
+                        <section class="cc-details-section">
+                            <div class="cc-details-section-heading">
+                                <span><i class="bi bi-chat-square-text"></i></span><h6>Complaint Description</h6>
+                            </div>
+                            <div class="mb-2"><strong class="d-block mb-1" style="color:#718198;font-size:9px;letter-spacing:.06em;text-transform:uppercase;">Complaint Title</strong>
+                                <div class="fw-bold" style="color:#183657;font-size:14px;" th:text="${g.title}">Complaint title</div>
+                            </div>
+                            <div class="cc-details-description" th:text="${g.description}">Complete complaint description</div>
+                        </section>
+
+                        <section th:if="${g.grievanceType != null and g.grievanceType.name() == 'ADMINISTRATIVE'}" class="cc-details-section cc-accused-details-section">
+                            <div class="cc-details-section-heading">
+                                <span><i class="bi bi-person-exclamation"></i></span><h6>Administrator Being Complained About</h6>
+                            </div>
+                            <div class="cc-details-grid">
+                                <div class="cc-detail-item"><small>Administrator's Name</small>
+                                    <strong th:text="${g.accusedAdminName != null and !#strings.isEmpty(g.accusedAdminName) ? g.accusedAdminName : 'Not specified by student'}">Not specified by student</strong></div>
+                                <div class="cc-detail-item"><small>Designation</small>
+                                    <strong th:text="${g.accusedAdminDesignation != null and !#strings.isEmpty(g.accusedAdminDesignation) ? g.accusedAdminDesignation : 'Not specified by student'}">Not specified by student</strong></div>
+                                <div class="cc-detail-item"><small>Administrative Department</small>
+                                    <strong th:text="${g.administrativeDepartment != null and !#strings.isEmpty(g.administrativeDepartment) ? g.administrativeDepartment : 'Not specified by student'}">Not specified by student</strong></div>
+                                <div class="cc-detail-item"><small>Concern Category</small>
+                                    <strong th:text="${g.concernCategory != null and !#strings.isEmpty(g.concernCategory) ? g.concernCategory : 'Not specified by student'}">Not specified by student</strong></div>
+                                <div class="cc-detail-item"><small>Incident Date</small>
+                                    <strong th:text="${g.incidentDate != null and !#strings.isEmpty(g.incidentDate) ? g.incidentDate : 'Not specified by student'}">Incident date</strong></div>
+                                <div class="cc-detail-item"><small>Incident Location</small>
+                                    <strong th:text="${g.incidentLocation != null and !#strings.isEmpty(g.incidentLocation) ? g.incidentLocation : 'Not specified by student'}">Incident location</strong></div>
+                            </div>
+                        </section>
+
+                        <section class="cc-details-section">
+                            <div class="cc-details-section-heading"><span><i class="bi bi-geo-alt"></i></span><h6>Student Location</h6></div>
+                            <div class="cc-details-grid">
+                                <div class="cc-detail-item"><small>Block</small><strong th:text="${g.hostelBlock != null and !#strings.isEmpty(g.hostelBlock) ? g.hostelBlock : (g.collegeBlock != null and !#strings.isEmpty(g.collegeBlock) ? g.collegeBlock : 'Not provided')}">Not provided</strong></div>
+                                <div class="cc-detail-item"><small>Room Number</small><strong th:text="${g.roomNo != null and !#strings.isEmpty(g.roomNo) ? g.roomNo : 'Not provided'}">Not provided</strong></div>
+                                <div class="cc-detail-item"><small>Classroom / Lab</small><strong th:text="${g.classroomOrLab != null and !#strings.isEmpty(g.classroomOrLab) ? g.classroomOrLab : 'Not provided'}">Not provided</strong></div>
+                                <div class="cc-detail-item"><small>Academic Department</small><strong th:text="${g.academicDepartment != null and !#strings.isEmpty(g.academicDepartment) ? g.academicDepartment : 'Not provided'}">Not provided</strong></div>
+                            </div>
+                        </section>
+
+                        <section class="cc-details-section">
+                            <div class="cc-details-section-heading"><span><i class="bi bi-paperclip"></i></span><h6>Student-Uploaded Evidence</h6></div>
+                            <div th:if="${!#lists.isEmpty(g.studentEvidenceAttachments)}" class="cc-evidence-list">
+                                <a th:each="att : ${g.studentEvidenceAttachments}" class="cc-evidence-item"
+                                   th:href="@{/attachments/{id}(id=${att.id})}" target="_blank" rel="noopener noreferrer">
+                                    <img th:if="${att.isImage()}" th:src="@{/attachments/{id}(id=${att.id})}" th:alt="${att.originalFileName}">
+                                    <span th:if="${att.isPdf()}" class="text-danger"><i class="bi bi-file-earmark-pdf-fill fs-3"></i></span>
+                                    <span th:if="${!att.isImage() and !att.isPdf()}" class="text-primary"><i class="bi bi-file-earmark fs-3"></i></span>
+                                    <span th:text="${att.originalFileName}">Attachment</span>
+                                </a>
+                            </div>
+                            <p th:if="${#lists.isEmpty(g.studentEvidenceAttachments)}" class="mb-0 text-muted small">No supporting evidence was attached.</p>
+                        </section>
+
+                        <section class="cc-details-section">
+                            <div class="cc-details-section-heading"><span><i class="bi bi-activity"></i></span><h6>Priority, Status &amp; SLA</h6></div>
+                            <div class="cc-details-grid">
+                                <div class="cc-detail-item"><small>Priority</small><strong th:text="${g.priority != null ? g.priority : 'Awaiting assessment'}">Priority</strong></div>
+                                <div class="cc-detail-item"><small>Status</small><strong th:text="${g.status != null ? g.status : 'Not assigned'}">Status</strong></div>
+                                <div class="cc-detail-item"><small>SLA Deadline</small><strong th:text="${g.slaDeadline != null ? #temporals.format(g.slaDeadline, 'dd MMM yyyy, HH:mm') : 'Not assigned'}">SLA deadline</strong></div>
+                                <div class="cc-detail-item"><small>SLA / Escalation</small><strong th:text="${g.isEscalated() ? 'Escalated' : (g.overdue ? 'Overdue' : (g.status != null and g.status.name() == 'RESOLVED' ? 'Resolved' : (g.priority == null ? 'Pending assessment' : 'Within SLA')))}">SLA</strong></div>
+                                <div class="cc-detail-item"><small>Assigned Handler</small><strong th:text="${g.sharedAdminClaimedBy != null and !#strings.isEmpty(g.sharedAdminClaimedBy) ? g.sharedAdminClaimedBy : (g.assignedReviewer != null and !#strings.isEmpty(g.assignedReviewer) ? g.assignedReviewer : 'Not assigned')}">Not assigned</strong></div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Assignment Modals -->
+        <div th:each="g : ${grievances}" class="modal fade" th:id="'priorityModal' + ${g.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form th:action="@{/dept-admin/grievance/priority}" method="post">
+                    
+                        <input type="hidden" name="id" th:value="${g.id}">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-shield-lock me-1"></i> Assign / Update Priority - #CC-<span th:text="${g.id}"></span>
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Priority Level <span class="text-danger">*</span></label>
+                                <select name="priority" class="form-select" required>
+                                    <option value="" th:selected="${g.priority == null}">-- Select Priority --</option>
+                                    <option value="LOW" th:selected="${g.priority != null and g.priority.name() == 'LOW'}">Low (7 Days SLA)</option>
+                                    <option value="MEDIUM" th:selected="${g.priority != null and g.priority.name() == 'MEDIUM'}">Medium (5 Days SLA)</option>
+                                    <option value="HIGH" th:selected="${g.priority != null and g.priority.name() == 'HIGH'}">High (2 Days SLA)</option>
+                                    <option value="CRITICAL" th:selected="${g.priority != null and g.priority.name() == 'CRITICAL'}">Critical (24 Hours SLA)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Mandatory Justification / Reason <span class="text-danger">*</span></label>
+                                <textarea name="reason" class="form-control" rows="3" required minlength="5" placeholder="Explain the rationale for this priority rating (saved to audit trail)..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Priority</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals for Actions -->
+        <div th:each="g : ${grievances}" class="modal fade" th:id="'actionModal' + ${g.id}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form th:action="@{/dept-admin/verify/{id}(id=${g.id})}" method="post" enctype="multipart/form-data">
+                    
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                Action & Resolution Proof - Ticket #CC-<span th:text="${g.id}"></span>
+                                <span th:if="${g.isEscalated()}" class="badge bg-danger ms-2">Escalated</span>
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <!-- Ticket Summary -->
+                            <div class="p-3 bg-light rounded mb-3">
+                                <h6><strong>Title:</strong> <span th:text="${g.title}"></span></h6>
+                                <p class="mb-1 text-muted"><strong>Description:</strong> <span th:text="${g.description}"></span></p>
+                                <p class="mb-0 text-muted"><strong>Location:</strong> 
+                                    <span th:text="${(g.hostelBlock != null and !#strings.isEmpty(g.hostelBlock) ? g.hostelBlock : (g.collegeBlock != null and !#strings.isEmpty(g.collegeBlock) ? g.collegeBlock : 'General')) + (g.roomNo != null and !#strings.isEmpty(g.roomNo) ? ' - Room ' + g.roomNo : (g.classroomOrLab != null and !#strings.isEmpty(g.classroomOrLab) ? ' - ' + g.classroomOrLab : ''))}"></span>
+                                </p>
+                            </div>
+
+                            <!-- Student Evidence Section -->
+                            <div th:if="${!#lists.isEmpty(g.studentEvidenceAttachments)}" class="mb-3">
+                                <label class="form-label fw-bold">Student Uploaded Evidence</label>
+                                <div class="d-flex flex-wrap gap-2 p-2 border rounded bg-white">
+                                    <div th:each="att : ${g.studentEvidenceAttachments}" class="text-center">
+                                        <a th:href="@{/attachments/{id}(id=${att.id})}" target="_blank">
+                                            <img th:if="${att.isImage()}" th:src="@{/attachments/{id}(id=${att.id})}" class="attachment-thumb" alt="Evidence">
+                                            <div th:if="${att.isPdf()}" class="p-2 border rounded text-danger">
+                                                <i class="bi bi-file-earmark-pdf fs-4"></i>
+                                                <div class="small" th:text="${att.originalFileName}"></div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Action Taken Remarks / Resolution Notes <span class="text-danger">*</span></label>
+                                <textarea name="resolutionNotes" class="form-control" rows="3" required placeholder="Describe physical fix, parts replaced, or action taken..."></textarea>
+                                <div class="form-text">This will be shared with the student to verify the resolution.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Resolution Proof (Optional)</label>
+                                <input type="file" class="form-control" name="attachment" accept="image/png, image/jpeg, application/pdf">
+                                <div class="form-text">Upload completion photo or signed repair receipt (JPG, PNG, PDF - Max 5MB).</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-1"></i> Submit for Verification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let ccTicketFilterMode = 'all';
+        function applyTicketFilter(mode) {
+            ccTicketFilterMode = mode;
+            document.getElementById('btnFilterAll')?.classList.toggle('active', mode === 'all');
+            document.getElementById('btnFilterEscalated')?.classList.toggle('active', mode === 'escalated');
+            searchTable();
+        }
+
+        function searchTable() {
+            const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('#grievanceTable tbody tr[data-escalated]').forEach(row => {
+                const matchesSearch = !query || row.innerText.toLowerCase().includes(query);
+                const matchesFilter = ccTicketFilterMode !== 'escalated' || row.getAttribute('data-escalated') === 'true';
+                row.style.display = matchesSearch && matchesFilter ? '' : 'none';
+            });
+        }
+    </script>
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+
+</html>

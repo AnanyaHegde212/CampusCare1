@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#164C38">
+    <meta name="description" content="Submit a college, hostel or administrative grievance through CampusCare.">
+    <title>Submit a Grievance | CampusCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-targeted-improvements.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+<body class="cc-student-form-page">
+    <main class="cc-grievance-layout cc-grievance-layout--centred">
+
+
+        <section class="cc-grievance-main" aria-labelledby="cc-grievance-title">
+            <div class="cc-form-topline">
+                <a href="/student/dashboard" class="cc-form-back"><i data-lucide="arrow-left" aria-hidden="true"></i> Back to dashboard</a>
+                <span class="cc-secure-chip"><i data-lucide="lock-keyhole" aria-hidden="true"></i> Secure submission</span>
+            </div>
+            <div class="cc-form-card">
+                <div class="cc-form-heading">
+                    <div class="cc-form-heading-icon"><i data-lucide="file-plus-2" aria-hidden="true"></i></div>
+                    <div>
+                        <span class="cc-overline">CampusCare · Student services</span>
+                        <h2 id="cc-grievance-title">Submit a grievance</h2>
+                        <p>Choose the appropriate type and provide the details below. Fields marked with <span class="cc-required-mark">*</span> are required.</p>
+                    </div>
+                </div>
+                <div class="cc-form-progress" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div>
+                <div th:if="${error}" class="alert alert-danger cc-form-alert" role="alert" th:text="${error}"></div>
+<form th:action="@{/student/file-grievance}" th:object="${grievance}" method="post" id="grievanceForm" class="cc-grievance-form" enctype="multipart/form-data">
+                    
+
+            <div class="cc-form-section-intro">
+                <span class="cc-form-section-number">01</span>
+                <div><strong>Choose your grievance type</strong><small>We’ll show the relevant details for your selected concern.</small></div>
+            </div>
+            <div class="mb-3 cc-form-field cc-form-field-wide">
+                <label class="form-label fw-bold" for="grievanceType">Grievance Type <span class="cc-required-mark">*</span></label>
+                <select th:field="*{grievanceType}" class="form-select" id="grievanceType" required>
+                    <option value="" disabled>Select Type</option>
+                    <option value="COLLEGE">1. College Grievance
+                    </option>
+                    <option value="HOSTEL">
+                        2. Hostel Grievance</option>
+                    <option value="ADMINISTRATIVE">
+                        3. Administrative Grievance</option>
+                </select>
+            </div>
+
+            <!-- HOSTEL SECTION -->
+            <div id="hostelSection" class="dynamic-section cc-form-section" aria-live="polite">
+                <h5 class="mb-3 text-primary"><i class="bi bi-house-door me-1"></i> Hostel Details</h5>
+                <div class="mb-3">
+                    <label class="form-label">Hostel Category</label>
+                    <select name="hostelCategory" class="form-select hostel-input">
+                        <option value="" disabled selected>Select Category</option>
+                        <option value="Electrical Maintenance (Fan, Light, Geyser, Switchboard)">Electrical Maintenance
+                            (Fan, Light, Geyser, Switchboard)</option>
+                        <option value="Plumbing & Water Supply (Tap leakage, Drinking water, Washroom)">Plumbing & Water
+                            Supply (Tap leakage, Drinking water, Washroom)</option>
+                        <option value="Room Hygiene & Cleaning">Room Hygiene & Cleaning</option>
+                        <option value="Hostel Wi-Fi & Internet">Hostel Wi-Fi & Internet</option>
+                        <option value="Mess & Dining Hall (Food quality, Timing)">Mess & Dining Hall (Food quality,
+                            Timing)</option>
+                        <option value="Other Hostel Facility">Other Hostel Facility</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Hostel Block</label>
+                        <input type="text" th:field="*{hostelBlock}" class="form-control hostel-input" maxlength="100"
+                            placeholder="e.g. Block A, Girls Hostel">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Room Number</label>
+                        <input type="text" th:field="*{roomNo}" class="form-control hostel-input" maxlength="50"
+                            placeholder="e.g. 104">
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLLEGE SECTION -->
+            <div id="collegeSection" class="dynamic-section cc-form-section" aria-live="polite">
+                <h5 class="mb-3 text-primary"><i class="bi bi-building me-1"></i> College Details</h5>
+                <div class="mb-3">
+                    <label class="form-label">College Category</label>
+                    <select name="collegeCategory" class="form-select college-input">
+                        <option value="" disabled selected>Select Category</option>
+                        <option value="Classroom Infrastructure (Fan, Light, Projector, Furniture)">Classroom
+                            Infrastructure (Fan, Light, Projector, Furniture)</option>
+                        <option value="Lab & Computing Facilities (PC, Internet, Hardware, Software)">Lab & Computing
+                            Facilities (PC, Internet, Hardware, Software)</option>
+                        <option value="Academics & Faculty / Lecturers">Academics & Faculty / Lecturers</option>
+                        <option value="Library & Study Resources">Library & Study Resources</option>
+                        <option value="College Transport / Bus">College Transport / Bus</option>
+                        <option value="General Campus Infrastructure">General Campus Infrastructure</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Department</label>
+                        <select th:field="*{academicDepartment}" class="form-select college-input">
+                            <option value="" disabled selected>Select Dept</option>
+                            <option value="CSE">CSE</option>
+                            <option value="ISE">ISE</option>
+                            <option value="ECE">ECE</option>
+                            <option value="EEE">EEE</option>
+                            <option value="AIML">AIML</option>
+                            <option value="AIDS">AIDS</option>
+                            <option value="MECH">MECH</option>
+                            <option value="CIVIL">CIVIL</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">College Block</label>
+                        <input type="text" th:field="*{collegeBlock}" class="form-control college-input" maxlength="100"
+                            placeholder="e.g. Main Admin">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Classroom / Lab</label>
+                        <input type="text" th:field="*{classroomOrLab}" class="form-control college-input" maxlength="100"
+                            placeholder="e.g. Lab 2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMINISTRATIVE SECTION -->
+            <div id="administrativeSection" class="dynamic-section cc-form-section" aria-live="polite">
+                <div class="alert alert-warning py-2 px-3 small mb-3">
+                    <i class="bi bi-shield-lock-fill me-1"></i>
+                    <strong>Administrative concern:</strong> Choose reviewer-only confidentiality below for sensitive complaints, or share a general administrative complaint with department admins.
+                </div>
+                <h5 class="mb-3 text-danger"><i class="bi bi-shield-shaded me-1"></i> Administrative Concern Details</h5>
+                <div class="cc-admin-location-panel mb-3">
+                    <div class="fw-bold mb-1">Concern Location <span class="text-muted fw-normal">(optional)</span></div>
+                    <p class="small text-muted mb-2">Add the block and room or laboratory number when the issue relates to a specific campus location.</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label" for="adminConcernBlock">Block / Building</label>
+                            <input id="adminConcernBlock" name="adminConcernBlock" type="text" class="form-control admin-location-input" th:value="${grievance.collegeBlock}" maxlength="100" placeholder="e.g. A Block / Main Academic Building">
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label" for="adminConcernRoom">Room / Lab Number</label>
+                            <input id="adminConcernRoom" name="adminConcernRoom" type="text" class="form-control admin-location-input" th:value="${grievance.roomNo}" maxlength="50" placeholder="e.g. 204 / Lab 3">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Administrator's Name (if known)</label>
+                        <input type="text" th:field="*{accusedAdminName}" class="form-control"
+                            placeholder="e.g. Officer / Dean Name">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Administrator's Designation (if known)</label>
+                        <input type="text" th:field="*{accusedAdminDesignation}" class="form-control"
+                            placeholder="e.g. Registrar, Warden, Accounts Head">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Department <span class="text-danger">*</span></label>
+                        <select th:field="*{administrativeDepartment}" class="form-select admin-input">
+                            <option value="" disabled selected>Select Administrative Department</option>
+                            <option value="General Administration">General Administration</option>
+                            <option value="Registrar Office">Registrar Office</option>
+                            <option value="Accounts & Fee Section">Accounts & Fee Section</option>
+                            <option value="Examinations & Evaluation">Examinations & Evaluation</option>
+                            <option value="Hostel Administration">Hostel Administration</option>
+                            <option value="Academic Office">Academic Office</option>
+                            <option value="Student Welfare / Grievance Cell">Student Welfare</option>
+                            <option value="Campus Security & Facilities">Campus Security & Facilities</option>
+                            <option value="Other Department">Other Department</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Concern Category <span class="text-danger">*</span></label>
+                        <select name="adminCategory" class="form-select admin-input">
+                            <option value="" disabled selected>Select Concern Category</option>
+                            <option value="Unfair Treatment">Unfair Treatment</option>
+                            <option value="Negligence">Negligence</option>
+                            <option value="Misconduct">Misconduct</option>
+                            <option value="Abuse of Authority">Abuse of Authority</option>
+                            <option value="Harassment">Harassment</option>
+                            <option value="Delay or Denial of Service">Delay or Denial of Service</option>
+                            <option value="Other Administrative Issue">Other Administrative Issue</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-check border rounded-3 bg-light p-3 mb-3">
+                    <input class="form-check-input ms-0 me-2" type="checkbox" th:field="*{reviewerOnly}" id="reviewerOnly">
+                    <label class="form-check-label fw-bold text-danger" for="reviewerOnly">
+                        Keep this complaint confidential — Independent Reviewer only
+                    </label>
+                    <div class="form-text mt-1">
+                        Check this only when the complaint must be accessible exclusively to the Independent Reviewer.
+                        Leave it unchecked for a common administrative complaint visible to all department admins.
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Incident Date</label>
+                        <input type="date" th:field="*{incidentDate}" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Incident Location</label>
+                        <input type="text" th:field="*{incidentLocation}" class="form-control"
+                            placeholder="e.g. Admin Block, Room 102">
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" th:field="*{category}" id="finalCategory">
+
+            <!-- COMMON FIELDS -->
+            <div class="cc-form-section-intro cc-form-section-intro--common">
+                <span class="cc-form-section-number">02</span>
+                <div><strong>Complaint and contact information</strong><small>Provide a clear title and enough detail for the team to understand the issue.</small></div>
+            </div>
+            <div class="mt-3 pt-3 border-top">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" for="email">Your Email</label>
+                        <input type="email" th:field="*{email}" class="form-control" required
+                            placeholder="student@example.com">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold" for="phoneNo">Phone Number</label>
+                        <input type="text" th:field="*{phoneNo}" class="form-control" required pattern="[0-9]{10}"
+                            title="10-digit mobile number" placeholder="e.g. 9876543210">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold" for="title">Title / Subject</label>
+                    <input type="text" th:field="*{title}" class="form-control" required minlength="5" maxlength="150"
+                        placeholder="Brief summary of grievance">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold" for="description">Detailed Description</label>
+                    <textarea th:field="*{description}" class="form-control" rows="4" required minlength="10"
+                        maxlength="2000" placeholder="Please provide specific details and chronology of events..."></textarea>
+                </div>
+
+                <div class="cc-form-section-intro cc-form-section-intro--privacy">
+                    <span class="cc-form-section-number">03</span>
+                    <div><strong>Evidence and privacy</strong><small>Add supporting material and choose whether to submit anonymously.</small></div>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" th:field="*{anonymous}" id="anonymousCheck">
+                    <label class="form-check-label fw-bold text-danger" for="anonymousCheck">
+                        Submit Anonymously (Hide my name and contact details from reviewers and administrators)
+                    </label>
+                </div>
+
+                <!-- NOTE: Student Priority selection removed per Requirement 1. Priority is assessed and assigned solely by authorized administrators. -->
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Supporting Evidence (Optional)</label>
+                    <input type="file" class="form-control" name="attachment" id="attachment" accept="image/png, image/jpeg, application/pdf">
+                    <div class="form-text">Max file size: 5MB. Accepted formats: JPG, PNG, PDF. Upload photos, emails, receipts, or official notices.</div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="/student/dashboard" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4 fw-bold">Submit Grievance</button>
+            </div>
+        </form>
+            </div>
+            <p class="cc-form-footnote"><i data-lucide="info" aria-hidden="true"></i> Please provide accurate details so the appropriate team can review your concern.</p>
+        </section>
+    </main>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const typeSelect = document.getElementById("grievanceType");
+            const hostelSection = document.getElementById("hostelSection");
+            const collegeSection = document.getElementById("collegeSection");
+            const adminSection = document.getElementById("administrativeSection");
+            const hostelInputs = document.querySelectorAll(".hostel-input");
+            const collegeInputs = document.querySelectorAll(".college-input");
+            const adminInputs = document.querySelectorAll(".admin-input");
+            const adminLocationInputs = document.querySelectorAll(".admin-location-input");
+            const finalCategory = document.getElementById("finalCategory");
+            const hostelCatSelect = document.querySelector('select[name="hostelCategory"]');
+            const collegeCatSelect = document.querySelector('select[name="collegeCategory"]');
+            const adminCatSelect = document.querySelector('select[name="adminCategory"]');
+            const form = document.getElementById("grievanceForm");
+            const campusPhoto = document.querySelector(".cc-grievance-photo-wrap img");
+            campusPhoto?.addEventListener("error", () => campusPhoto.remove());
+
+            if (!typeSelect || !form || !finalCategory) return;
+
+            function setRequired(elements, required) {
+                elements.forEach(el => required ? el.setAttribute("required", "required") : el.removeAttribute("required"));
+            }
+            function clearValues(elements) {
+                elements.forEach(el => { el.removeAttribute("required"); if (el.tagName !== "SELECT" || !el.disabled) el.value = ""; });
+            }
+            function updateFormState() {
+                const val = typeSelect.value;
+                const showHostel = val === "HOSTEL";
+                const showCollege = val === "COLLEGE";
+                const showAdmin = val === "ADMINISTRATIVE";
+                hostelSection?.classList.toggle("active", showHostel);
+                collegeSection?.classList.toggle("active", showCollege);
+                adminSection?.classList.toggle("active", showAdmin);
+                hostelSection?.setAttribute("aria-hidden", String(!showHostel));
+                collegeSection?.setAttribute("aria-hidden", String(!showCollege));
+                adminSection?.setAttribute("aria-hidden", String(!showAdmin));
+                setRequired(hostelInputs, showHostel);
+                setRequired(collegeInputs, showCollege);
+                setRequired(adminInputs, showAdmin);
+                if (!showHostel) clearValues(hostelInputs);
+                if (!showCollege) clearValues(collegeInputs);
+                if (!showAdmin) clearValues(adminInputs);
+                if (!showAdmin) clearValues(adminLocationInputs);
+            }
+            typeSelect.addEventListener("change", updateFormState);
+            updateFormState();
+            form.addEventListener("submit", function () {
+                const val = typeSelect.value;
+                if (val === "HOSTEL" && hostelCatSelect) finalCategory.value = hostelCatSelect.value;
+                else if (val === "COLLEGE" && collegeCatSelect) finalCategory.value = collegeCatSelect.value;
+                else if (val === "ADMINISTRATIVE" && adminCatSelect) finalCategory.value = adminCatSelect.value;
+            });
+        });
+    </script>
+    <script defer src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js" onload="window.lucide && window.lucide.createIcons()"></script>
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+</html>

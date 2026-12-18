@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#164C38">
+    <title>Super Admin Dashboard - CampusCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .escalated-row {
+            background-color: #fff1f2 !important;
+            border-left: 4px solid #e11d48 !important;
+        }
+
+        .attachment-thumb {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+        .cc-admin-actions-cell { min-width: 230px; max-width: 290px; }
+        .cc-admin-action-latest { color: #164c38; font-weight: 800; line-height: 1.35; }
+        .cc-admin-action-meta { color: #68766c; font-size: .78rem; line-height: 1.45; }
+        .cc-admin-action-history-btn { border: 1px solid #bfd0c2; color: #164c38; background: #f5faf5; border-radius: 999px; padding: .3rem .65rem; font-size: .75rem; font-weight: 800; }
+        .cc-admin-action-history-btn:hover { color: #fff; background: #164c38; }
+        .cc-action-history-dialog { width: min(760px, calc(100vw - 28px)); max-width: 760px; max-height: min(82vh, 760px); padding: 0; border: 1px solid #d6e2d7; border-radius: 18px; color: #24352b; box-shadow: 0 24px 80px rgba(13, 43, 30, .28); }
+        .cc-action-history-dialog::backdrop { background: rgba(13, 36, 26, .58); backdrop-filter: blur(3px); }
+        .cc-action-history-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 20px 22px; background: #f6faf5; border-bottom: 1px solid #dfe9df; }
+        .cc-action-history-head h3 { margin: 0; color: #164c38; font-size: 1.12rem; font-weight: 900; }
+        .cc-action-history-body { padding: 18px 22px 22px; overflow-y: auto; max-height: calc(82vh - 84px); }
+        .cc-action-history-item { position: relative; margin-left: 8px; padding: 0 0 20px 24px; border-left: 2px solid #d8e5d9; }
+        .cc-action-history-item:last-child { padding-bottom: 0; border-left-color: transparent; }
+        .cc-action-history-item::before { content: ''; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; background: #ff5845; box-shadow: 0 0 0 1px #ff5845; }
+        .cc-action-history-item h4 { margin: 0 0 4px; color: #164c38; font-size: .92rem; font-weight: 900; }
+        .cc-action-history-item p { margin: 7px 0 0; color: #526257; font-size: .86rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .cc-action-history-values { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+        .cc-action-history-values span { padding: 4px 8px; border-radius: 7px; background: #f1f6f1; color: #415747; font-size: .75rem; }
+        .cc-action-history-close { border: 0; border-radius: 9px; padding: 7px 10px; color: #164c38; background: #e7f0e7; font-weight: 800; }
+        .cc-super-filter-toolbar { display: grid; grid-template-columns: minmax(175px, .9fr) minmax(220px, 1.25fr) auto auto; gap: 12px; align-items: end; margin: 4px 0 16px; }
+        .cc-super-filter-field { min-width: 0; }
+        .cc-super-filter-field label { display: block; margin: 0 0 6px; color: #526257; font-size: .76rem; font-weight: 850; letter-spacing: .035em; }
+        .cc-super-filter-field .form-select, .cc-super-filter-field .form-control { min-height: 42px; border: 1px solid #d8e5d9; border-radius: 10px; color: #24352b; background-color: #fff; font-size: .88rem; font-weight: 650; box-shadow: none; }
+        .cc-super-filter-field .form-select:focus, .cc-super-filter-field .form-control:focus { border-color: #6f9d7d; box-shadow: 0 0 0 3px rgba(22,76,56,.10); }
+        .cc-super-filter-toolbar .btn { min-height: 42px; border-radius: 10px; padding: .55rem .85rem; font-size: .82rem; font-weight: 800; white-space: nowrap; }
+        .cc-super-filter-toolbar .btn-group { align-self: end; }
+        .cc-super-filter-toolbar .btn-group .btn { border-radius: 10px; }
+        .cc-super-clear-btn { color: #526257; border: 1px solid #d8e5d9; background: #f7faf7; }
+        .cc-super-clear-btn:hover { color: #164c38; border-color: #9db7a2; background: #edf5ed; }
+        .cc-super-filter-empty { margin: 0 0 12px; padding: 16px 18px; border: 1px dashed #bfd0c2; border-radius: 12px; color: #526257; background: #f7faf7; text-align: center; font-size: .9rem; }
+        #superDeptSortHeader { cursor: pointer; user-select: none; white-space: nowrap; }
+        #superDeptSortHeader:focus-visible { outline: 3px solid rgba(22,76,56,.25); outline-offset: 2px; border-radius: 5px; }
+        #superDeptSortHeader::after { content: none !important; }
+        .cc-super-sort-indicator { display: inline-flex; min-width: 2.8rem; justify-content: center; margin-left: .25rem; padding: .12rem .35rem; border-radius: 6px; color: #164c38; background: #edf5ed; font-size: .7rem; font-weight: 900; letter-spacing: .01em; vertical-align: middle; }
+        @media (max-width: 1100px) { .cc-super-filter-toolbar { grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.4fr); } }
+        @media (max-width: 767px) {
+            .cc-action-history-head, .cc-action-history-body { padding-left: 15px; padding-right: 15px; }
+            .cc-admin-actions-cell { min-width: 210px; }
+            .cc-super-filter-toolbar { grid-template-columns: 1fr; }
+            .cc-super-filter-toolbar .btn-group { display: flex; width: 100%; }
+            .cc-super-filter-toolbar .btn-group .btn { flex: 1 1 50%; }
+            .cc-super-filter-toolbar > .cc-super-filter-field:last-of-type { width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-admin-premium.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-targeted-improvements.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+
+<body class="cc-admin-page cc-admin-page--super cc-super-admin-page">
+    <th:block th:replace="~{fragments/admin-shell :: shell('super', 'overview')}"></th:block>
+    <script defer th:src="@{/js/campuscare-admin.js}"></script>
+    <main class="container-fluid cc-super-admin-content cc-admin-page-content">
+        <section class="d-flex justify-content-between align-items-center mb-4 cc-super-admin-welcome">
+            <div>
+                <h2>Institution Overview (Super Admin)</h2>
+                <p class="text-muted mb-0">Institution-wide grievance volume, resolution performance and SLA compliance</p>
+            </div>
+        </section>
+
+        <section class="row mb-4 cc-super-admin-metrics">
+            <div class="col-md-4">
+                <div class="card p-3 cc-admin-metric-card">
+                    <span class="cc-admin-metric-icon"><i class="bi bi-ticket-perforated"></i></span>
+                    <div><small>Total grievances in overview</small><strong th:text="${#lists.size(grievances)}">0</strong></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 cc-admin-metric-card cc-admin-metric-warning">
+                    <span class="cc-admin-metric-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div><small>Escalated tickets</small><strong th:text="${#lists.size(grievances.?[isEscalated])}">0</strong></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 cc-admin-metric-card cc-admin-metric-blue">
+                    <span class="cc-admin-metric-icon"><i class="bi bi-clock-history"></i></span>
+                    <div><small>Average resolution time</small><strong id="mttrValue">— hrs</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cc-super-admin-analytics" class="row mb-4 cc-super-admin-charts">
+            <div class="col-md-6">
+                <div class="card p-3 h-100 cc-admin-chart-card">
+                    <h5 class="text-center mb-3">Department-wise grievance distribution</h5>
+                    <div class="cc-admin-chart-wrap cc-admin-donut-wrap">
+                        <canvas id="deptDonutChart" aria-label="Ticket distribution by department"></canvas>
+                        <p id="deptChartEmpty" class="cc-admin-chart-empty" hidden>No department data is available yet.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3 h-100 cc-admin-chart-card">
+                    <h5 class="text-center mb-3">SLA compliance by department</h5>
+                    <div class="cc-admin-chart-wrap">
+                        <canvas id="slaBarChart" aria-label="SLA compliance by department"></canvas>
+                        <p id="slaChartEmpty" class="cc-admin-chart-empty" hidden>No SLA data is available yet.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cc-admin-queue" class="card p-4 cc-admin-queue">
+            <div class="d-flex justify-content-between align-items-center mb-3 cc-admin-queue-heading">
+                <div>
+                    <h4 class="mb-1">All Institution Grievances</h4>
+                    <p class="small text-muted mb-0">Search, filter and sort institution-wide tickets without changing their assignments.</p>
+                </div>
+            </div>
+
+            <div class="cc-super-filter-toolbar" role="region" aria-label="Grievance search and filters">
+                <div class="cc-super-filter-field">
+                    <label for="superDepartmentFilter"><i class="bi bi-diagram-3 me-1"></i>Department</label>
+                    <select id="superDepartmentFilter" class="form-select" aria-label="Filter grievances by department" onchange="filterSuperDepartment()">
+                        <option value="">All Departments</option>
+                    </select>
+                </div>
+                <div class="cc-super-filter-field">
+                    <label for="superSearchInput"><i class="bi bi-search me-1"></i>Search grievances</label>
+                    <input type="search" id="superSearchInput" oninput="searchSuperTable()" class="form-control" placeholder="Search by ID, title or student..." autocomplete="off">
+                </div>
+                <div class="btn-group" role="group" aria-label="Ticket status filter">
+                    <button type="button" class="btn btn-outline-primary active" id="filterAllBtn" aria-pressed="true" onclick="applySuperFilter('all')">
+                        <i class="bi bi-inboxes me-1"></i>All Tickets <span class="ms-1" th:text="|(${#lists.size(grievances)})|">(0)</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-danger" id="filterEscalatedBtn" aria-pressed="false" onclick="applySuperFilter('escalated')">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Escalated Only <span class="ms-1" th:text="|(${#lists.size(grievances.?[isEscalated])})|">(0)</span>
+                    </button>
+                </div>
+                <button type="button" class="btn cc-super-clear-btn" id="clearSuperFiltersBtn" onclick="clearSuperFilters()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mt-2 align-middle" id="superGrievanceTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th id="superDeptSortHeader" class="cc-admin-sortable-heading" data-sort-managed="true" role="button" tabindex="0" aria-sort="none" aria-label="Sort by Department: default order">Department <span id="superDeptSortIndicator" class="cc-super-sort-indicator" aria-hidden="true">↕</span></th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Student</th>
+                            <th>Admin Actions Taken</th>
+                            <th>Attachments</th>
+                            <th>SLA Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="g : ${grievances}"
+                            data-grievance-row="true"
+                            th:attr="data-escalated=${g.isEscalated()},data-department=${g.assignedDepartment != null and !#strings.isEmpty(#strings.trim(g.assignedDepartment)) ? #strings.trim(g.assignedDepartment) : (g.department != null and !#strings.isEmpty(#strings.trim(g.department)) ? #strings.trim(g.department) : '')}"
+                            th:classappend="${g.isEscalated()} ? 'escalated-row' : ''">
+                            <td>
+                                <strong class="text-dark">#CC-<span th:text="${g.id}"></span></strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary" th:text="${g.assignedDepartment != null and !#strings.isEmpty(#strings.trim(g.assignedDepartment)) ? #strings.trim(g.assignedDepartment) : (g.department != null and !#strings.isEmpty(#strings.trim(g.department)) ? #strings.trim(g.department) : 'Unassigned')}">Unassigned</span>
+                            </td>
+                            <td>
+                                <strong th:text="${g.title}"></strong>
+                                <span th:if="${g.isEscalated()}" class="badge bg-danger ms-1">Escalated</span>
+                            </td>
+                            <td>
+                                <span th:if="${g.priority == null}" class="badge bg-warning text-dark">UNASSESSED</span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'CRITICAL'}" class="badge bg-danger" th:text="${g.priority}"></span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'HIGH'}" class="badge bg-warning text-dark" th:text="${g.priority}"></span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'MEDIUM'}" class="badge bg-primary" th:text="${g.priority}"></span>
+                                <span th:if="${g.priority != null and g.priority.name() == 'LOW'}" class="badge bg-secondary" th:text="${g.priority}"></span>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary" th:text="${g.status}"></span>
+                            </td>
+                            <td>
+                                <div class="fw-bold" th:text="${g.anonymous ? 'Anonymous Student' : (g.studentName != null and !#strings.isEmpty(g.studentName) ? g.studentName : g.submittedBy)}">Student</div>
+                                <div class="small text-muted" th:if="${!g.anonymous and g.email != null and !#strings.isEmpty(g.email)}" th:text="${g.email}">Email</div>
+                                <div class="small text-muted" th:if="${!g.anonymous and g.phoneNo != null and !#strings.isEmpty(g.phoneNo)}" th:text="${g.phoneNo}">Phone</div>
+                                <div class="small text-muted" th:if="${!g.anonymous and g.usn != null and !#strings.isEmpty(g.usn)}" th:text="|USN: ${g.usn}|">USN</div>
+                                <div class="small text-muted" th:if="${!g.anonymous and (g.hostelBlock != null and !#strings.isEmpty(g.hostelBlock) or g.collegeBlock != null and !#strings.isEmpty(g.collegeBlock))}">
+                                    <i class="bi bi-building me-1"></i><span th:text="${g.hostelBlock != null and !#strings.isEmpty(g.hostelBlock) ? g.hostelBlock : g.collegeBlock}">Block</span>
+                                </div>
+                                <div class="small text-muted" th:if="${!g.anonymous and (g.roomNo != null and !#strings.isEmpty(g.roomNo) or g.classroomOrLab != null and !#strings.isEmpty(g.classroomOrLab))}">
+                                    <i class="bi bi-door-closed me-1"></i><span th:text="${g.roomNo != null and !#strings.isEmpty(g.roomNo) ? g.roomNo : g.classroomOrLab}">Room / Lab</span>
+                                </div>
+                            </td>
+                            <td class="cc-admin-actions-cell">
+                                <div th:with="latestAction=${latestAdminActionByGrievance[g.id]}">
+                                    <div th:if="${latestAction != null}">
+                                        <span class="badge bg-light text-success border mb-1" th:text="${#strings.replace(latestAction.actionType, '_', ' ')}">ACTION TYPE</span>
+                                        <div class="cc-admin-action-latest" th:text="${latestAction.description}">Latest action</div>
+                                        <div class="cc-admin-action-meta mt-1">
+                                            <span th:text="${latestAction.performedBy}">Administrator</span>
+                                            <span th:if="${latestAction.role != null}" th:text="| · ${#strings.replace(latestAction.role, 'ROLE_', '')}|"> · Role</span>
+                                            <span th:if="${latestAction.department != null and !#strings.isEmpty(latestAction.department)}" th:text="| · ${latestAction.department}|"> · Department</span>
+                                        </div>
+                                        <div class="cc-admin-action-meta" th:if="${latestAction.performedAt != null}" th:text="${#temporals.format(latestAction.performedAt, 'dd MMM yyyy, hh:mm a')}">Date and time</div>
+                                        <button type="button" class="cc-admin-action-history-btn mt-2" th:attr="data-dialog=|action-history-${g.id}|" onclick="openActionHistory(this.dataset.dialog)">
+                                            <i class="bi bi-clock-history me-1"></i>View History
+                                        </button>
+                                    </div>
+                                    <div th:if="${latestAction == null}" class="small text-muted">
+                                        No administrator actions recorded.
+                                    </div>
+                                    <button th:if="${latestAction == null and !#lists.isEmpty(adminActionHistoryByGrievance[g.id])}" type="button" class="cc-admin-action-history-btn mt-2" th:attr="data-dialog=|action-history-${g.id}|" onclick="openActionHistory(this.dataset.dialog)">View History</button>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <div th:each="att : ${g.attachments}">
+                                        <a th:href="@{/attachments/{id}(id=${att.id})}" target="_blank" th:title="${att.originalFileName + ' (' + att.uploadType + ')'}">
+                                            <img th:if="${att.isImage()}" th:src="@{/attachments/{id}(id=${att.id})}" class="attachment-thumb" alt="Preview">
+                                            <span th:if="${att.isPdf()}" class="badge bg-light text-danger border p-1 small">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                            </span>
+                                            <span th:if="${!att.isImage() && !att.isPdf()}" class="badge bg-light text-secondary border p-1 small">
+                                                <i class="bi bi-paperclip"></i>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <span th:if="${#lists.isEmpty(g.attachments)}" class="text-muted small">None</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:if="${g.priority == null}" class="badge bg-warning text-dark">PENDING ASSESSMENT</span>
+                                <span th:if="${g.priority != null and g.isEscalated()}" class="badge bg-danger">
+                                    <i class="bi bi-exclamation-triangle-fill"></i> ESCALATED
+                                </span>
+                                <span th:if="${g.priority != null and !g.isEscalated() && g.overdue}" class="badge bg-danger">OVERDUE</span>
+                                <span th:if="${g.status != null and g.priority != null and !g.isEscalated() && !g.overdue && g.status.name() != 'RESOLVED'}" class="badge bg-success">ON TIME</span>
+                                <span th:if="${g.status != null and g.status.name() == 'RESOLVED'}" class="badge bg-success">RESOLVED</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(grievances)}">
+                            <td colspan="9" class="text-center py-4 text-muted">No grievances currently recorded in the system.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="superNoResults" class="cc-super-filter-empty" role="status" aria-live="polite" hidden>
+                <i class="bi bi-search me-1"></i>No grievances match the selected department, search or escalation filters. Use <strong>Clear Filters</strong> to see all tickets.
+            </div>
+            <dialog th:each="g : ${grievances}" th:id="|action-history-${g.id}|" class="cc-action-history-dialog" aria-label="Administrator action history">
+                    <div class="cc-action-history-head">
+                        <div>
+                            <h3>Administrator Action History · #CC-<span th:text="${g.id}">ID</span></h3>
+                            <div class="small text-muted mt-1" th:text="${g.title}">Grievance title</div>
+                            <div class="small text-muted mt-1">Current status: <strong th:text="${g.status}">Status</strong></div>
+                        </div>
+                        <button type="button" class="cc-action-history-close" aria-label="Close history" onclick="this.closest('dialog').close()"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="cc-action-history-body">
+                        <div th:if="${#lists.isEmpty(adminActionHistoryByGrievance[g.id])}" class="text-muted small">No administrator action history is available for this grievance.</div>
+                        <div th:each="historyItem : ${adminActionHistoryByGrievance[g.id]}" class="cc-action-history-item">
+                            <span class="badge bg-light text-success border mb-1" th:text="${#strings.replace(historyItem.actionType, '_', ' ')}">ACTION TYPE</span>
+                            <h4 th:text="${historyItem.description}">Action performed</h4>
+                            <div class="cc-admin-action-meta">
+                                <strong th:text="${historyItem.performedBy}">Administrator</strong>
+                                <span th:if="${historyItem.role != null}" th:text="| · ${#strings.replace(historyItem.role, 'ROLE_', '')}|"> · Role</span>
+                                <span th:if="${historyItem.department != null and !#strings.isEmpty(historyItem.department)}" th:text="| · ${historyItem.department}|"> · Department</span>
+                            </div>
+                            <div class="cc-admin-action-meta" th:if="${historyItem.performedAt != null}" th:text="${#temporals.format(historyItem.performedAt, 'dd MMM yyyy, hh:mm a')}">Timestamp</div>
+                            <div class="cc-action-history-values" th:if="${historyItem.previousValue != null or historyItem.newValue != null}">
+                                <span th:if="${historyItem.previousValue != null}" th:text="|Previous: ${historyItem.previousValue}|">Previous value</span>
+                                <span th:if="${historyItem.newValue != null}" th:text="|Updated: ${historyItem.newValue}|">Updated value</span>
+                            </div>
+                            <p th:if="${historyItem.remarks != null and !#strings.isEmpty(historyItem.remarks)}" th:text="${historyItem.remarks}">Remarks</p>
+                        </div>
+                    </div>
+            </dialog>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+    <script>
+        function openActionHistory(dialogId) {
+            const dialog = document.getElementById(dialogId);
+            if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+        }
+
+        const superTableState = {
+            mode: 'all',
+            department: '',
+            sort: 0 // 0 = original order, 1 = A-Z, 2 = Z-A
+        };
+
+        function getSuperGrievanceRows() {
+            return Array.from(document.querySelectorAll('#superGrievanceTable tbody tr[data-grievance-row="true"]'));
+        }
+
+        function normalizeSuperDepartment(value) {
+            return (value || '').trim().toLocaleLowerCase();
+        }
+
+        function populateSuperDepartmentFilter(rows) {
+            const select = document.getElementById('superDepartmentFilter');
+            if (!select) return;
+
+            const departments = new Map();
+            let hasUnassigned = false;
+            rows.forEach(row => {
+                const rawDepartment = (row.dataset.department || '').trim();
+                if (!rawDepartment) {
+                    hasUnassigned = true;
+                    return;
+                }
+                const key = normalizeSuperDepartment(rawDepartment);
+                if (key && !departments.has(key)) departments.set(key, rawDepartment);
+            });
+
+            const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+            const options = Array.from(departments.entries()).sort((a, b) => collator.compare(a[1], b[1]));
+            options.forEach(([key, label]) => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = label;
+                select.appendChild(option);
+            });
+
+            if (hasUnassigned) {
+                const option = document.createElement('option');
+                option.value = '__unassigned__';
+                option.textContent = 'Unassigned';
+                select.appendChild(option);
+            }
+        }
+
+        function sortSuperGrievanceRows(rows) {
+            const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+            rows.sort((left, right) => {
+                if (superTableState.sort === 0) {
+                    return Number(left.dataset.originalOrder) - Number(right.dataset.originalOrder);
+                }
+
+                const leftDepartment = (left.dataset.department || '').trim();
+                const rightDepartment = (right.dataset.department || '').trim();
+                const leftUnassigned = leftDepartment.length === 0;
+                const rightUnassigned = rightDepartment.length === 0;
+
+                // Keep unassigned rows at the bottom for either sort direction.
+                if (leftUnassigned !== rightUnassigned) return leftUnassigned ? 1 : -1;
+                if (leftUnassigned && rightUnassigned) {
+                    return Number(left.dataset.originalOrder) - Number(right.dataset.originalOrder);
+                }
+
+                const direction = superTableState.sort === 1 ? 1 : -1;
+                const departmentCompare = collator.compare(leftDepartment, rightDepartment) * direction;
+                // Stable tie-break: grievances in the same department retain their original order.
+                return departmentCompare || (Number(left.dataset.originalOrder) - Number(right.dataset.originalOrder));
+            });
+            const tbody = document.querySelector('#superGrievanceTable tbody');
+            rows.forEach(row => tbody.appendChild(row));
+        }
+
+        function updateSuperDepartmentSortIndicator() {
+            const header = document.getElementById('superDeptSortHeader');
+            const indicator = document.getElementById('superDeptSortIndicator');
+            if (!header) return;
+            if (superTableState.sort === 1) {
+                if (indicator) indicator.textContent = '↑ A–Z';
+                header.setAttribute('aria-sort', 'ascending');
+                header.setAttribute('aria-label', 'Sort by Department: A to Z. Activate for Z to A.');
+                header.title = 'Department A–Z. Click for Z–A.';
+            } else if (superTableState.sort === 2) {
+                if (indicator) indicator.textContent = '↓ Z–A';
+                header.setAttribute('aria-sort', 'descending');
+                header.setAttribute('aria-label', 'Sort by Department: Z to A. Activate to restore default order.');
+                header.title = 'Department Z–A. Click to restore default order.';
+            } else {
+                if (indicator) indicator.textContent = '↕';
+                header.setAttribute('aria-sort', 'none');
+                header.setAttribute('aria-label', 'Sort by Department: default order. Activate for A to Z.');
+                header.title = 'Default order. Click for A–Z.';
+            }
+        }
+
+        function applySuperTableState() {
+            const rows = getSuperGrievanceRows();
+            const searchInput = document.getElementById('superSearchInput');
+            const searchQuery = (searchInput ? searchInput.value : '').trim().toLocaleLowerCase();
+            const departmentFilter = superTableState.department;
+            const noResults = document.getElementById('superNoResults');
+            const btnAll = document.getElementById('filterAllBtn');
+            const btnEscalated = document.getElementById('filterEscalatedBtn');
+
+            sortSuperGrievanceRows(rows);
+            let visibleCount = 0;
+            rows.forEach(row => {
+                const department = normalizeSuperDepartment(row.dataset.department);
+                const matchesDepartment = !departmentFilter
+                    || (departmentFilter === '__unassigned__' ? !department : department === departmentFilter);
+                const matchesEscalation = superTableState.mode !== 'escalated' || row.dataset.escalated === 'true';
+                const searchableText = [
+                    row.cells[0]?.innerText || '', // grievance ID
+                    row.cells[2]?.innerText || '', // grievance title
+                    row.cells[5]?.innerText || ''  // student name/details
+                ].join(' ').toLocaleLowerCase();
+                const matchesSearch = !searchQuery || searchableText.includes(searchQuery);
+                const isVisible = matchesDepartment && matchesEscalation && matchesSearch;
+                row.style.display = isVisible ? '' : 'none';
+                if (isVisible) visibleCount += 1;
+            });
+
+            if (noResults) noResults.hidden = rows.length === 0 || visibleCount > 0;
+            if (btnAll) {
+                btnAll.classList.toggle('active', superTableState.mode === 'all');
+                btnAll.setAttribute('aria-pressed', String(superTableState.mode === 'all'));
+            }
+            if (btnEscalated) {
+                btnEscalated.classList.toggle('active', superTableState.mode === 'escalated');
+                btnEscalated.setAttribute('aria-pressed', String(superTableState.mode === 'escalated'));
+            }
+            updateSuperDepartmentSortIndicator();
+        }
+
+        function applySuperFilter(mode) {
+            superTableState.mode = mode === 'escalated' ? 'escalated' : 'all';
+            applySuperTableState();
+        }
+
+        function searchSuperTable() {
+            applySuperTableState();
+        }
+
+        function filterSuperDepartment() {
+            const select = document.getElementById('superDepartmentFilter');
+            superTableState.department = select ? select.value : '';
+            applySuperTableState();
+        }
+
+        function sortSuperDepartments() {
+            superTableState.sort = superTableState.sort === 0 ? 1 : (superTableState.sort === 1 ? 2 : 0);
+            applySuperTableState();
+        }
+
+        function clearSuperFilters() {
+            const searchInput = document.getElementById('superSearchInput');
+            const departmentSelect = document.getElementById('superDepartmentFilter');
+            if (searchInput) searchInput.value = '';
+            if (departmentSelect) departmentSelect.value = '';
+            superTableState.mode = 'all';
+            superTableState.department = '';
+            superTableState.sort = 0;
+            applySuperTableState();
+        }
+
+        function initializeSuperGrievanceFilters() {
+            const rows = getSuperGrievanceRows();
+            rows.forEach((row, index) => { row.dataset.originalOrder = String(index); });
+            populateSuperDepartmentFilter(rows);
+
+            const sortHeader = document.getElementById('superDeptSortHeader');
+            if (sortHeader) {
+                sortHeader.addEventListener('click', sortSuperDepartments);
+                sortHeader.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        sortSuperDepartments();
+                    }
+                });
+            }
+            applySuperTableState();
+        }
+
+        initializeSuperGrievanceFilters();
+
+        document.addEventListener("DOMContentLoaded", async function() {
+            const mttrNode = document.getElementById('mttrValue');
+            const donutEmpty = document.getElementById('deptChartEmpty');
+            const slaEmpty = document.getElementById('slaChartEmpty');
+            if (!window.Chart) {
+                if (donutEmpty) { donutEmpty.hidden = false; donutEmpty.textContent = 'Charts could not be loaded. Please check the browser connection.'; }
+                if (slaEmpty) { slaEmpty.hidden = false; slaEmpty.textContent = 'Charts could not be loaded. Please check the browser connection.'; }
+                return;
+            }
+            Chart.defaults.font.family = '"Nunito Sans", sans-serif';
+            Chart.defaults.color = '#70776F';
+            Chart.defaults.plugins.legend.labels.usePointStyle = true;
+            Chart.defaults.plugins.legend.labels.boxWidth = 8;
+            try {
+                const response = await fetch('/api/admin/analytics', { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error('Analytics request failed');
+                const data = await response.json();
+                const distribution = data.distributionByDepartment || {};
+                const sla = data.slaCompliance || {};
+                const mttr = Number(data.averageMttrHours || 0);
+                if (mttrNode) mttrNode.textContent = mttr > 0 ? mttr.toFixed(2) + ' hrs' : '— hrs';
+
+                const deptLabels = Object.keys(distribution);
+                const deptData = Object.values(distribution).map(Number);
+                if (deptLabels.length && document.getElementById('deptDonutChart')) {
+                    new Chart(document.getElementById('deptDonutChart'), {
+                        type: 'doughnut',
+                        data: { labels: deptLabels, datasets: [{ data: deptData,
+                            backgroundColor: deptLabels.map((_, index) => ['#FF5845', '#164C38', '#A8B89A', '#E9B95B', '#B76552', '#6F8172', '#243C35'][index % 7]),
+                            borderColor: '#ffffff', borderWidth: 4, hoverOffset: 7 }] },
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '70%',
+                            plugins: {
+                                legend: { position: 'bottom', labels: { padding: 18, usePointStyle: true, pointStyle: 'circle', font: { size: 12, weight: '700' } } },
+                                tooltip: { backgroundColor: '#164C38', titleFont: { size: 13, weight: '800' }, bodyFont: { size: 12 }, padding: 12, cornerRadius: 10, displayColors: true,
+                                    callbacks: { label: context => ' ' + context.label + ': ' + context.formattedValue + ' grievances' } }
+                            } }
+                    });
+                } else if (donutEmpty) donutEmpty.hidden = false;
+
+                const slaDepts = Object.keys(sla);
+                const metData = slaDepts.map(d => Number(sla[d]?.met || 0));
+                const breachedData = slaDepts.map(d => Number(sla[d]?.breached || 0));
+                if (slaDepts.length && document.getElementById('slaBarChart')) {
+                    new Chart(document.getElementById('slaBarChart'), {
+                        type: 'bar',
+                        data: { labels: slaDepts, datasets: [
+                            { label: 'Met SLA', data: metData, backgroundColor: '#A8B89A', borderRadius: 7, maxBarThickness: 38 },
+                            { label: 'Breached SLA', data: breachedData, backgroundColor: '#FF5845', borderRadius: 7, maxBarThickness: 38 }
+                        ] },
+                        options: { responsive: true, maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom', labels: { padding: 18, usePointStyle: true, pointStyle: 'circle', font: { size: 12, weight: '700' } } },
+                                tooltip: { backgroundColor: '#164C38', titleFont: { size: 13, weight: '800' }, bodyFont: { size: 12 }, padding: 12, cornerRadius: 10, displayColors: true }
+                            },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { font: { size: 11, weight: '700' } } },
+                                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: '#E7F0E7' } }
+                            } }
+                    });
+                } else if (slaEmpty) slaEmpty.hidden = false;
+            } catch (err) {
+                if (donutEmpty) { donutEmpty.hidden = false; donutEmpty.textContent = 'Analytics are temporarily unavailable.'; }
+                if (slaEmpty) { slaEmpty.hidden = false; slaEmpty.textContent = 'Analytics are temporarily unavailable.'; }
+                console.error('Could not load CampusCare analytics:', err);
+            }
+        });
+    </script>
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+
+</html>

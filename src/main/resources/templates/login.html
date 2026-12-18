@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#164C38">
+    <title>Sign in | CampusCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+<body class="cc-auth-page cc-login-page">
+    <section class="cc-auth-brand" aria-label="CampusCare and GSSS identity">
+        <div class="cc-auth-brand-head">
+            <span class="cc-auth-mark" aria-label="GSSS Institute of Engineering and Technology for Women logo">
+                <img src="https://d1.awsstatic.com/GSSSIETW-LOGO.b93adca713f1e1c08522b0a2086ac38ac84683b4.png"
+                     alt="GSSS Institute of Engineering and Technology for Women official logo"
+                     loading="eager" decoding="async"
+                     onerror="this.style.display='none';">
+            </span>
+            <div>
+                <div class="cc-auth-brand-name">CampusCare</div>
+                <div class="cc-auth-brand-kicker">Grievance Management System</div>
+            </div>
+        </div>
+
+        <figure class="cc-auth-photo-frame" aria-label="GSSS Institute main academic building photograph">
+            <img th:src="@{/images/campus/gsss-main-building.jpg}"
+                 src="/images/campus/gsss-main-building.jpg"
+                 alt="Main academic building of GSSS Institute of Engineering and Technology for Women, Mysuru"
+                 loading="eager" decoding="async"
+                 onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
+            <div class="cc-auth-photo-placeholder" role="img" aria-label="GSSS main academic building photograph placeholder while an authorized image is pending" hidden>
+                <span class="cc-auth-photo-placeholder__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/>
+                    </svg>
+                </span>
+                <strong>GSSS Main Academic Building</strong>
+                <small>The official main-building photograph has not been included in this project archive.</small>
+            </div>
+        </figure>
+
+        <div class="cc-auth-hero">
+            <div class="cc-auth-eyebrow">GSSS Institute · Mysuru</div>
+            <h1>A smarter campus.<br><span>A better experience.</span></h1>
+            <p>One trusted place to raise concerns, follow progress and stay connected with the people working to make campus life better.</p>
+        </div>
+
+        <div class="cc-auth-quote">
+            “Your Voice Matters. Together, We Build a Better Campus.”
+            <small>GSSS Institute of Engineering and Technology for Women, Mysuru</small>
+        </div>
+    </section>
+
+    <main class="cc-auth-content">
+        <section class="cc-auth-card" aria-labelledby="welcome-heading">
+            <p class="cc-card-kicker">CampusCare portal</p>
+            <h2 id="welcome-heading">Welcome back</h2>
+            <p class="cc-auth-desc">Sign in to access your CampusCare account and continue where you left off.</p>
+
+            <div class="error-msg" th:if="${param.error}" role="alert">Invalid username or password.</div>
+            <div class="success-msg" th:if="${success}" role="status"><span th:text="${success}"></span></div>
+            <div class="success-msg" th:if="${param.logout}" role="status">You have been logged out successfully.</div>
+
+            <form action="/login" method="post" autocomplete="on">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="cc-password-wrap">
+                        <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        <button type="button" class="cc-password-toggle" aria-label="Show password">SHOW</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Sign in to CampusCare <span aria-hidden="true">→</span></button>
+            </form>
+
+            <div class="footer-links">
+                Don’t have an account? <a href="/signup">Create an account</a>
+                <div style="margin-top:16px"><a href="/">← Back to CampusCare home</a></div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

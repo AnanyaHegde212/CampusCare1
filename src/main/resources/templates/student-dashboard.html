@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#164C38">
+    <title>Dashboard - CampusCare</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Nunito Sans', 'sans-serif'] },
+                    colors: { brand: '#FF5845', brandDark: '#164C38', surface: '#F9F5EF' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; }
+        .glass-nav { background: rgba(30, 58, 138, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .premium-card { background: white; border-radius: 1rem; border: 1px solid rgba(226, 232, 240, 0.8); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); transition: all 0.3s ease; }
+        .premium-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .btn-primary-gradient { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+<body class="cc-student-dashboard-page text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="glass-nav cc-student-nav fixed w-full z-50 top-0 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 cc-student-content">
+            <div class="flex justify-between h-20 items-center">
+                <a href="/" class="flex items-center gap-3 text-white decoration-transparent">
+                    <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-white border border-white/20">
+                        <i data-lucide="building-2" class="w-6 h-6"></i>
+                    </div>
+                    <span class="font-extrabold text-2xl tracking-tight text-white">CampusCare</span>
+                </a>
+                
+                <div class="flex items-center gap-4">
+                    <div class="hidden sm:flex items-center gap-3 bg-white/10 py-1.5 px-2 rounded-full border border-white/20">
+                        <div class="h-9 w-9 rounded-full bg-gradient-to-tr from-blue-400 to-indigo-500 text-white flex items-center justify-center font-bold shadow-inner">
+                            <span th:text="${#strings.substring(studentName, 0, 1)}">S</span>
+                        </div>
+                        <div class="pr-3 text-left">
+                            <div class="text-sm font-bold text-white leading-tight" th:text="${studentName}">User</div>
+                            <div class="text-xs font-medium text-blue-200" th:text="${#authentication.name}">USN</div>
+                        </div>
+                    </div>
+                    <a href="/" class="bg-white/10 hover:bg-white/20 text-white border border-white/30 px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2">
+                        <i data-lucide="home" class="w-4 h-4"></i> <span class="hidden sm:inline">Home</span>
+                    </a>
+                    <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit" class="bg-red-500/20 hover:bg-red-500/40 text-red-100 border border-red-500/30 px-4 py-2 rounded-xl font-bold transition-all flex items-center gap-2"><i data-lucide="log-out" class="w-4 h-4"></i> <span class="hidden sm:inline">Logout</span></button></form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="cc-student-dashboard-main flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Header & Action -->
+            <section class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6 cc-student-welcome">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-extrabold text-brandDark tracking-tight mb-2">My Ticket Dashboard</h1>
+                    <p class="text-slate-500 font-medium text-lg">Track all your submitted grievances in one place.</p>
+                </div>
+                
+                <a href="/student/file-grievance" class="btn-primary-gradient text-white px-7 py-3.5 rounded-2xl font-bold flex items-center gap-2 text-lg shadow-lg hover:shadow-blue-500/30 hover:-translate-y-0.5 transition-all">
+                    <i data-lucide="plus" class="w-5 h-5 stroke-[3]"></i> File New Grievance
+                </a>
+            </section>
+
+            <!-- Alerts -->
+            <div th:if="${param.success}" class="bg-emerald-50 text-emerald-800 p-4 rounded-2xl mb-8 flex items-center gap-3 border border-emerald-200">
+                <i data-lucide="check-circle-2" class="text-emerald-600"></i><span class="font-bold">Grievance successfully submitted!</span>
+            </div>
+                
+            <!-- Metric Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 cc-student-metrics">
+                <div class="premium-card p-6 border-l-4 border-l-slate-400 cc-student-metric cc-metric-total">
+                    <span class="cc-student-metric-icon" aria-hidden="true"><i data-lucide="tickets"></i></span>
+                    <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Total Submitted</p>
+                    <h3 class="text-4xl font-black text-brandDark" th:text="${totalCount}">0</h3>
+                </div>
+                <div class="premium-card p-6 border-l-4 border-l-amber-400 cc-student-metric cc-metric-pending">
+                    <span class="cc-student-metric-icon" aria-hidden="true"><i data-lucide="clock-3"></i></span>
+                    <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Pending (New)</p>
+                    <h3 class="text-4xl font-black text-amber-600" th:text="${pendingCount}">0</h3>
+                </div>
+                <div class="premium-card p-6 border-l-4 border-l-blue-400 cc-student-metric cc-metric-progress">
+                    <span class="cc-student-metric-icon" aria-hidden="true"><i data-lucide="loader-circle"></i></span>
+                    <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">In Progress</p>
+                    <h3 class="text-4xl font-black text-blue-600" th:text="${inProgressCount}">0</h3>
+                </div>
+                <div class="premium-card p-6 border-l-4 border-l-emerald-400 cc-student-metric cc-metric-resolved">
+                    <span class="cc-student-metric-icon" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                    <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Resolved</p>
+                    <h3 class="text-4xl font-black text-emerald-600" th:text="${resolvedCount}">0</h3>
+                </div>
+            </section>
+
+            <!-- Unified Ticket Table -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden cc-ticket-panel">
+                <div class="p-6 border-b border-slate-100 bg-slate-50/50 cc-ticket-panel-header">
+                    <h2 class="text-xl font-extrabold text-slate-900">Recent Tickets</h2>
+                </div>
+                
+                <div th:if="${#lists.isEmpty(myTickets)}" class="p-16 text-center">
+                    <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i data-lucide="inbox" class="w-10 h-10 text-slate-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-700 mb-2">No tickets found</h3>
+                    <p class="text-slate-500">You haven't submitted any grievances yet.</p>
+                </div>
+
+                <div class="overflow-x-auto" th:unless="${#lists.isEmpty(myTickets)}">
+                    <table class="w-full text-left text-sm whitespace-nowrap cc-ticket-table">
+                        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+                            <tr>
+                                <th class="px-6 py-4">Ticket ID</th>
+                                <th class="px-6 py-4">Type / Category</th>
+                                <th class="px-6 py-4">Submitted Date</th>
+                                <th class="px-6 py-4">Status</th>
+                                <th class="px-6 py-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr th:each="t : ${myTickets}" class="hover:bg-slate-50 transition">
+                                <td class="px-6 py-4">
+                                    <span class="font-black text-slate-900">#CC-[[${t.id}]]</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-bold text-slate-800 mb-1 flex items-center flex-wrap gap-1">
+                                        <span th:if="${t.grievanceType != null and t.grievanceType.name() == 'HOSTEL'}" class="text-amber-600 border border-amber-200 bg-amber-50 px-2 py-0.5 rounded text-xs">HOSTEL</span>
+                                        <span th:if="${t.grievanceType != null and t.grievanceType.name() == 'COLLEGE'}" class="text-blue-600 border border-blue-200 bg-blue-50 px-2 py-0.5 rounded text-xs">COLLEGE</span>
+                                        <span th:if="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE' and t.reviewerOnly}" class="text-indigo-700 border border-indigo-200 bg-indigo-50 px-2 py-0.5 rounded text-xs font-bold">ADMINISTRATIVE (Confidential)</span>
+                                        <span th:if="${t.grievanceType != null and t.grievanceType.name() == 'ADMINISTRATIVE' and !t.reviewerOnly}" class="text-indigo-700 border border-indigo-200 bg-indigo-50 px-2 py-0.5 rounded text-xs font-bold">ADMINISTRATIVE (Shared)</span>
+                                        <span th:text="${t.title}">Title</span>
+                                    </div>
+                                    <div class="text-xs text-slate-500 w-64 truncate" th:text="${t.category}">Category</div>
+                                    <div class="text-[11px] mt-0.5">
+                                        <span th:if="${t.priority == null}" class="text-amber-600 font-semibold italic">● Assessing Priority</span>
+                                        <span th:if="${t.priority != null}" class="text-slate-600 font-bold" th:text="'● ' + ${t.priority} + ' Priority'">Priority</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-slate-600 font-medium" th:text="${#temporals.format(t.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                                <td class="px-6 py-4">
+                                    <span th:if="${t.isEscalated()}" class="px-2 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white mr-1">ESCALATED</span>
+                                    <span th:if="${t.status != null and t.status.name() == 'PENDING'}" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">PENDING</span>
+                                    <span th:if="${t.status != null and (t.status.name() == 'IN_PROGRESS' || t.status.name() == 'ASSIGNED' || t.status.name() == 'ESCALATED')}" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700">IN PROGRESS</span>
+                                    <span th:if="${t.status != null and t.status.name() == 'UNDER_INVESTIGATION'}" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">UNDER INVESTIGATION</span>
+                                    <span th:if="${t.status != null and t.status.name() == 'ACTION_TAKEN'}" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">ACTION TAKEN</span>
+                                    <span th:if="${t.status != null and t.status.name() == 'AWAITING_VERIFICATION'}" class="px-3 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-700">ACTION REQUIRED</span>
+                                    <span th:if="${t.status != null and t.status.name() == 'RESOLVED'}" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700">RESOLVED</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col items-start gap-2">
+                                        <a th:href="@{/track(ticketId='CC-' + ${t.id})}" class="text-brand font-bold hover:text-brandDark flex items-center gap-1 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors inline-flex">
+                                            Track <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                        </a>
+                                        <form th:if="${t.status != null and t.status.name() == 'AWAITING_VERIFICATION'}"
+                                              th:action="@{/student/resolve/{id}(id=${t.id})}" method="post"
+                                              data-cc-confirm="Confirm that this grievance has been resolved?">
+                                            <button type="submit" class="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg">Confirm resolved</button>
+                                        </form>
+                                        <form th:if="${t.status != null and t.status.name() == 'RESOLVED'}"
+                                              th:action="@{/student/reopen/{id}(id=${t.id})}" method="post" class="flex flex-col gap-1">
+                                            <input type="text" name="feedback" required minlength="3" maxlength="1000"
+                                                   placeholder="Reason to reopen" class="w-40 text-xs border border-slate-300 rounded-lg px-2 py-1.5">
+                                            <button type="submit" class="text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-lg">Reopen ticket</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+        </main>
+    <script>window.lucide && window.lucide.createIcons();</script>
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+</html>

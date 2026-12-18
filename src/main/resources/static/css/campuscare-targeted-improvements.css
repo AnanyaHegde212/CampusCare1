@@ -1,0 +1,293 @@
+/* CampusCare targeted page refinements — loaded only by the three requested pages. */
+:root {
+  --cc-target-navy: #102a43;
+  --cc-target-blue: #2563eb;
+  --cc-target-teal: #14b8a6;
+  --cc-target-bg: #f4f7fc;
+  --cc-target-line: #e3eaf3;
+  --cc-target-muted: #64748b;
+}
+
+/* Department Admin workspace */
+body.cc-admin-page--dept {
+  background: var(--cc-target-bg) !important;
+  color: #20344d;
+}
+body.cc-admin-page--dept .container-fluid > .d-flex:first-child {
+  background: linear-gradient(115deg, #fff 0%, #f3f8ff 100%);
+  border: 1px solid #e1eaf5;
+  border-radius: 19px;
+  box-shadow: 0 12px 32px rgba(16, 42, 67, .055);
+}
+body.cc-admin-page--dept .cc-admin-dept-kpi {
+  position: relative;
+  overflow: hidden;
+  min-height: 116px;
+  border-color: #e4ebf4;
+  box-shadow: 0 9px 24px rgba(16, 42, 67, .045);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+body.cc-admin-page--dept .cc-admin-dept-kpi::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #2563eb;
+  opacity: .78;
+}
+body.cc-admin-page--dept .cc-admin-dept-kpi--warning::after { background: #f59e0b; }
+body.cc-admin-page--dept .cc-admin-dept-kpi--blue::after { background: #14b8a6; }
+body.cc-admin-page--dept .cc-admin-dept-kpi--success::after { background: #10b981; }
+body.cc-admin-page--dept .cc-admin-dept-kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 30px rgba(16, 42, 67, .075);
+}
+body.cc-admin-page--dept #cc-admin-queue {
+  overflow: hidden;
+  padding: 20px !important;
+  border: 1px solid var(--cc-target-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 30px rgba(16, 42, 67, .05) !important;
+}
+body.cc-admin-page--dept #grievanceTable { min-width: 1240px; }
+body.cc-admin-page--dept #grievanceTable thead th { padding: 15px 14px !important; }
+body.cc-admin-page--dept #grievanceTable tbody td { padding: 16px 14px !important; }
+body.cc-admin-page--dept #grievanceTable tbody tr { background: #fff; }
+body.cc-admin-page--dept #grievanceTable tbody tr:hover { background: #f6faff !important; }
+body.cc-admin-page--dept #grievanceTable td:nth-child(2) > strong { color: #142d4e; font-weight: 800; }
+body.cc-admin-page--dept .cc-accused-queue {
+  display: grid;
+  gap: 3px;
+  max-width: 340px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid #c9e8e4;
+  border-left: 3px solid var(--cc-target-teal);
+  border-radius: 10px;
+  background: #f0fdfa;
+}
+body.cc-admin-page--dept .cc-accused-queue-label {
+  color: #0f766e;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+body.cc-admin-page--dept .cc-accused-queue-name { color: #123d4a; font-size: 12px; font-weight: 850; }
+body.cc-admin-page--dept .cc-accused-queue-meta { color: #52717a; font-size: 10px; line-height: 1.5; }
+body.cc-admin-page--dept .cc-admin-table-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 170px; }
+body.cc-admin-page--dept .cc-admin-table-actions .btn { min-height: 34px; padding: 7px 10px; border-radius: 9px; font-size: 10px; font-weight: 800; }
+body.cc-admin-page--dept .cc-details-trigger {
+  color: #1e4f8a;
+  border-color: #d5e4f6;
+  background: #f5f9ff;
+}
+body.cc-admin-page--dept .cc-details-trigger:hover { color: #fff; border-color: #2563eb; background: #2563eb; }
+body.cc-admin-page--dept .cc-grievance-details-modal .modal-dialog { max-width: 1080px; }
+body.cc-admin-page--dept .cc-grievance-details-modal .modal-content {
+  overflow: hidden;
+  border: 1px solid #dce6f2;
+  border-radius: 20px !important;
+}
+body.cc-admin-page--dept .cc-grievance-details-modal .modal-header {
+  padding: 20px 24px;
+  color: #fff;
+  border: 0;
+  background: linear-gradient(120deg, #102a43, #1d4770);
+}
+body.cc-admin-page--dept .cc-grievance-details-modal .modal-title { color: #fff !important; font-weight: 850; }
+body.cc-admin-page--dept .cc-details-eyebrow { display: block; margin-bottom: 5px; color: #9fc8ee; font-size: 9px; font-weight: 850; letter-spacing: .15em; }
+body.cc-admin-page--dept .cc-grievance-details-modal .modal-body { padding: 22px; background: #f7f9fc; }
+body.cc-admin-page--dept .cc-details-section {
+  margin-bottom: 15px;
+  padding: 17px;
+  border: 1px solid #e3eaf3;
+  border-radius: 15px;
+  background: #fff;
+}
+body.cc-admin-page--dept .cc-details-section:last-child { margin-bottom: 0; }
+body.cc-admin-page--dept .cc-details-section-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; }
+body.cc-admin-page--dept .cc-details-section-heading > span {
+  display: grid; place-items: center; width: 31px; height: 31px; flex: 0 0 auto;
+  border-radius: 10px; color: #245ea8; background: #edf5ff; font-size: 14px;
+}
+body.cc-admin-page--dept .cc-details-section-heading h6 { margin: 0; color: #183657; font-size: 12px; font-weight: 850; }
+body.cc-admin-page--dept .cc-details-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+body.cc-admin-page--dept .cc-detail-item { min-width: 0; padding: 10px 11px; border: 1px solid #edf1f6; border-radius: 10px; background: #fbfdff; }
+body.cc-admin-page--dept .cc-detail-item small { display: block; margin-bottom: 4px; color: #718198; font-size: 9px; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+body.cc-admin-page--dept .cc-detail-item strong { display: block; overflow-wrap: anywhere; color: #233d5a; font-size: 11px; font-weight: 750; line-height: 1.5; }
+body.cc-admin-page--dept .cc-details-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  border: 1px solid #e7edf5;
+  border-radius: 11px;
+  background: #fbfdff;
+  color: #354b65;
+  font-size: 12px;
+  line-height: 1.8;
+}
+body.cc-admin-page--dept .cc-accused-details-section {
+  border-color: #cdebe6;
+  background: linear-gradient(145deg, #f1fdfa, #fff 75%);
+}
+body.cc-admin-page--dept .cc-accused-details-section .cc-details-section-heading > span { color: #0f766e; background: #dff8f2; }
+body.cc-admin-page--dept .cc-accused-details-section .cc-detail-item { border-color: #d8efeb; background: rgba(255,255,255,.82); }
+body.cc-admin-page--dept .cc-anonymous-notice {
+  display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px;
+  border: 1px solid #cfe8df; border-radius: 11px; color: #17634d; background: #f0fdf7;
+  font-size: 11px; line-height: 1.6;
+}
+body.cc-admin-page--dept .cc-evidence-list { display: flex; flex-wrap: wrap; gap: 11px; }
+body.cc-admin-page--dept .cc-evidence-item { display: flex; align-items: center; gap: 9px; min-width: 170px; max-width: 250px; padding: 8px; border: 1px solid #e5ebf3; border-radius: 11px; background: #fbfdff; text-decoration: none; }
+body.cc-admin-page--dept .cc-evidence-item img { width: 54px; height: 54px; flex: 0 0 auto; border-radius: 8px; object-fit: cover; }
+body.cc-admin-page--dept .cc-evidence-item span { overflow-wrap: anywhere; color: #31506f; font-size: 10px; font-weight: 750; }
+body.cc-admin-page--dept .cc-grievance-details-modal .modal-footer { padding: 14px 22px; border-top: 1px solid #e7edf5; background: #fff; }
+
+/* Institution Overview */
+body.cc-admin-page.cc-super-admin-page {
+  background: radial-gradient(circle at 92% 0%, rgba(37, 99, 235, .055), transparent 29%), #f4f7fc !important;
+}
+body.cc-admin-page.cc-super-admin-page .cc-super-admin-welcome {
+  min-height: 142px;
+  border-color: #dce7f4;
+  background: linear-gradient(110deg, #fff, #f2f7ff 72%, #edf8f7);
+}
+body.cc-admin-page.cc-super-admin-page .cc-super-admin-welcome h2 { color: #102a43 !important; }
+body.cc-admin-page.cc-super-admin-page .cc-super-admin-welcome p { color: #63758b !important; }
+body.cc-admin-page.cc-super-admin-page .cc-super-admin-metrics > div { display: flex; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-metric-card {
+  position: relative;
+  width: 100%;
+  min-height: 118px;
+  padding: 22px !important;
+  border-color: #e1e9f3 !important;
+  box-shadow: 0 9px 26px rgba(16, 42, 67, .045) !important;
+}
+body.cc-admin-page.cc-super-admin-page .cc-admin-metric-card::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: #2563eb; opacity: .7; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-metric-warning::after { background: #f59e0b; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-metric-blue::after { background: #14b8a6; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-chart-card {
+  min-height: 390px;
+  padding: 22px 22px 18px !important;
+  border-color: #e2eaf4 !important;
+  box-shadow: 0 10px 28px rgba(16, 42, 67, .045) !important;
+}
+body.cc-admin-page.cc-super-admin-page .cc-admin-chart-card h5 { text-align: left !important; color: #193a5b; font-size: 14px; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-chart-wrap { height: 310px; min-height: 280px; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-donut-wrap { max-width: 430px; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-queue { border-color: #e2eaf4 !important; }
+body.cc-admin-page.cc-super-admin-page .cc-admin-queue-heading { align-items: center; }
+body.cc-admin-page.cc-super-admin-page #superGrievanceTable { min-width: 920px; }
+body.cc-admin-page.cc-super-admin-page #superGrievanceTable tbody td { font-size: 11px; }
+
+/* Student grievance registration — centred in the space beside the injected workspace sidebar. */
+body.cc-student-form-page {
+  min-height: 100vh;
+  padding: 0 !important;
+  background: radial-gradient(circle at 88% 7%, rgba(20, 184, 166, .055), transparent 23%), #f4f7fc !important;
+}
+body.cc-student-form-page.cc-has-sidebar { padding-left: 0 !important; }
+body.cc-student-form-page .cc-grievance-layout {
+  display: block;
+  width: 100%;
+  min-height: calc(100vh - 68px);
+}
+body.cc-student-form-page .cc-grievance-main {
+  width: min(100%, 1360px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 40px) clamp(18px, 4vw, 54px) 48px;
+}
+body.cc-student-form-page .cc-form-topline,
+body.cc-student-form-page .cc-form-footnote { max-width: 1160px; }
+body.cc-student-form-page .cc-form-topline { margin-bottom: 16px; }
+body.cc-student-form-page .cc-form-card {
+  width: 100%;
+  max-width: 1160px;
+  padding: clamp(24px, 3.3vw, 42px);
+  border: 1px solid #e0e8f2;
+  border-radius: 22px;
+  box-shadow: 0 18px 44px rgba(16, 42, 67, .07);
+}
+body.cc-student-form-page .cc-form-heading { align-items: center; margin-bottom: 22px; }
+body.cc-student-form-page .cc-form-heading h2 { color: #102a43; }
+body.cc-student-form-page .cc-form-progress { margin: 20px 0 26px; }
+body.cc-student-form-page .cc-form-progress span { height: 5px; }
+body.cc-student-form-page .cc-grievance-form { width: 100%; }
+body.cc-student-form-page .cc-form-section-intro {
+  display: flex; align-items: center; gap: 12px; margin: 7px 0 13px; padding-bottom: 11px;
+  border-bottom: 1px solid #edf1f6;
+}
+body.cc-student-form-page .cc-form-section-number {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 auto;
+  border-radius: 10px; color: #1d4ed8; background: #edf5ff; font-size: 10px; font-weight: 900;
+}
+body.cc-student-form-page .cc-form-section-intro strong,
+body.cc-student-form-page .cc-form-section-intro small { display: block; }
+body.cc-student-form-page .cc-form-section-intro strong { color: #183657; font-size: 12px; font-weight: 850; }
+body.cc-student-form-page .cc-form-section-intro small { margin-top: 3px; color: #7b8ba1; font-size: 10px; line-height: 1.5; }
+body.cc-student-form-page .cc-form-section-intro--common { margin-top: 25px; }
+body.cc-student-form-page .cc-form-section-intro--privacy { margin-top: 22px; }
+body.cc-student-form-page .cc-grievance-form .form-label { color: #304760; font-size: 12px; }
+body.cc-student-form-page .cc-grievance-form .form-control,
+body.cc-student-form-page .cc-grievance-form .form-select {
+  min-height: 48px;
+  border-color: #d8e2ed !important;
+  border-radius: 11px !important;
+  background-color: #fcfdff !important;
+}
+body.cc-student-form-page .cc-grievance-form textarea.form-control { min-height: 140px; }
+body.cc-student-form-page .cc-grievance-form .dynamic-section {
+  margin: 22px 0;
+  padding: 22px;
+  border-color: #dfe9f5;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #f7faff, #fff);
+}
+body.cc-student-form-page .cc-grievance-form .dynamic-section h5 { color: #1e5792 !important; }
+body.cc-student-form-page .cc-grievance-form input[type="file"].form-control {
+  min-height: 72px;
+  padding: 20px;
+  border: 1px dashed #9fb5cf !important;
+  background: #f7faff !important;
+  cursor: pointer;
+}
+body.cc-student-form-page .cc-grievance-form input[type="file"].form-control:hover { border-color: #2563eb !important; background: #f1f7ff !important; }
+body.cc-student-form-page .cc-grievance-form .form-check.border {
+  align-items: flex-start;
+  padding: 16px 18px !important;
+  border-color: #f0d9bc !important;
+  border-radius: 12px !important;
+  background: #fffaf2 !important;
+}
+body.cc-student-form-page .cc-grievance-form .btn { min-height: 46px; padding: 11px 20px; border-radius: 11px; }
+body.cc-student-form-page .cc-grievance-form .btn-primary { background: #2563eb; border-color: #2563eb; }
+body.cc-student-form-page .cc-grievance-form .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+body.cc-student-form-page .cc-form-footnote { margin-top: 16px; }
+
+@media (max-width: 900px) {
+  body.cc-admin-page--dept .cc-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.cc-admin-page.cc-super-admin-page .cc-admin-chart-card { min-height: 360px; }
+  body.cc-admin-page.cc-super-admin-page .cc-admin-chart-wrap { height: 285px; }
+}
+@media (max-width: 700px) {
+  body.cc-student-form-page.cc-has-sidebar { padding-left: 0 !important; }
+  body.cc-student-form-page .cc-grievance-main { padding: 18px 14px 30px; }
+  body.cc-student-form-page .cc-form-card { padding: 20px 16px; border-radius: 17px; }
+  body.cc-student-form-page .cc-form-topline { align-items: flex-start; }
+}
+@media (max-width: 560px) {
+  body.cc-admin-page--dept .cc-details-grid { grid-template-columns: 1fr; }
+  body.cc-admin-page--dept .cc-grievance-details-modal .modal-body { padding: 12px; }
+  body.cc-admin-page--dept .cc-details-section { padding: 13px; }
+  body.cc-admin-page.cc-super-admin-page .cc-admin-chart-card { min-height: 330px; padding: 16px !important; }
+  body.cc-admin-page.cc-super-admin-page .cc-admin-chart-wrap { height: 255px; min-height: 245px; }
+  body.cc-student-form-page .cc-form-heading { align-items: flex-start; gap: 11px; }
+  body.cc-student-form-page .cc-form-heading-icon { width: 42px; height: 42px; }
+  body.cc-student-form-page .cc-grievance-form .dynamic-section { padding: 15px; }
+  body.cc-student-form-page .cc-grievance-form .d-flex.justify-content-between { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.cc-admin-page--dept .cc-admin-dept-kpi { transition: none; }
+}

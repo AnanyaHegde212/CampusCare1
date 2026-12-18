@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#164C38">
+    <meta name="description" content="CampusCare — a transparent and organised grievance management platform for the GSSS campus community.">
+    <title>CampusCare | GSSS Institute of Engineering and Technology for Women</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-public.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+<body class="cc-public-page">
+    <div class="cc-announcement">
+        <span>GSSS Institute of Engineering and Technology for Women</span>
+        <span class="cc-announcement-separator" aria-hidden="true">•</span>
+        <span>Mysuru, Karnataka</span>
+    </div>
+
+    <header class="cc-public-header">
+        <nav class="cc-public-nav" aria-label="Main navigation">
+            <a class="cc-public-brand" href="/" aria-label="CampusCare home">
+                <span class="cc-brand-symbol" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                <span class="cc-brand-copy"><strong>CampusCare</strong><small>GSSS Institute · Mysuru</small></span>
+            </a>
+            <button class="cc-mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="cc-public-menu">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="cc-public-menu" id="cc-public-menu">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#how-it-works">How it works</a>
+                <a href="#contact">Contact</a>
+                <a sec:authorize="isAnonymous()" href="/login" class="cc-nav-cta">Sign in <i data-lucide="arrow-up-right"></i></a>
+                <a sec:authorize="isAuthenticated()" href="/dashboard" class="cc-nav-cta">Open portal <i data-lucide="arrow-up-right"></i></a>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="cc-nav-logout">
+                    <button type="submit" aria-label="Sign out of CampusCare"><i data-lucide="log-out"></i></button>
+                    <span th:text="${studentName}">User</span>
+                </form>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cc-home-hero" id="home" aria-labelledby="cc-hero-title">
+            <div class="cc-hero-content">
+                <div class="cc-eyebrow cc-hero-kicker"><span></span> A connected campus community</div>
+                <h1 id="cc-hero-title" class="cc-hero-title">Your Voice.<br><em>Our Campus.</em><br>Our Care.</h1>
+                <p class="cc-hero-copy">A thoughtful, transparent way to raise concerns, follow progress and help make campus life better.</p>
+                <div class="cc-hero-actions">
+                    <a sec:authorize="isAnonymous()" class="cc-button cc-button-light" href="/login">Raise a complaint <i data-lucide="arrow-up-right"></i></a>
+                    <a sec:authorize="hasRole('STUDENT')" class="cc-button cc-button-light" th:href="@{/student/file-grievance}">Raise a complaint <i data-lucide="arrow-up-right"></i></a>
+                    <a sec:authorize="isAuthenticated() and !hasRole('STUDENT')" class="cc-button cc-button-light" href="/dashboard">Open your workspace <i data-lucide="arrow-up-right"></i></a>
+                    <a class="cc-button cc-button-glass" href="#about">Explore CampusCare <i data-lucide="arrow-down-right"></i></a>
+                </div>
+            </div>
+            <div class="cc-hero-bottomline">
+                <span>GSSS Institute of Engineering and Technology for Women</span>
+                <a href="#about" aria-label="Scroll to learn about CampusCare"><i data-lucide="arrow-down"></i></a>
+            </div>
+        </section>
+
+        <section class="cc-intro-section" id="about">
+            <div class="cc-section-kicker">A more connected campus</div>
+            <div class="cc-intro-grid">
+                <div>
+                    <h2 class="cc-editorial-heading">A better way to connect.<br><em>A better way to care.</em></h2>
+                </div>
+                <div class="cc-intro-copy">
+                    <p>CampusCare provides a centralised platform for students and campus administrators to communicate concerns and manage grievances through a transparent, organised process.</p>
+                    <a class="cc-text-link" href="#how-it-works">Discover how it works <i data-lucide="arrow-up-right"></i></a>
+                </div>
+            </div>
+            <div class="cc-image-feature">
+                <div class="cc-image-feature-caption">
+                    <span>GSSS · MYSURU</span>
+                    <strong>A campus community that listens.</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="cc-process-section" id="how-it-works">
+            <div class="cc-section-heading-row">
+                <div>
+                    <div class="cc-section-kicker">The CampusCare process</div>
+                    <h2 class="cc-editorial-heading">Clear steps.<br><em>Considered action.</em></h2>
+                </div>
+                <div class="cc-carousel-controls" aria-label="How CampusCare works carousel controls">
+                    <button class="cc-swiper-prev" type="button" aria-label="Previous process step" aria-controls="cc-process-carousel"><i data-lucide="arrow-left"></i></button>
+                    <button class="cc-swiper-next" type="button" aria-label="Next process step" aria-controls="cc-process-carousel"><i data-lucide="arrow-right"></i></button>
+                </div>
+            </div>
+            <div id="cc-process-carousel" class="cc-steps-swiper" data-cc-carousel role="region" tabindex="0" aria-roledescription="carousel" aria-label="The CampusCare process">
+                <div class="cc-steps-viewport" data-cc-carousel-viewport>
+                    <div class="cc-steps-track" data-cc-carousel-track>
+                    <article class="cc-step-card" data-cc-carousel-slide>
+                        <div class="cc-step-top"><span>01</span><i data-lucide="message-square-plus"></i></div>
+                        <h3>Raise a concern</h3>
+                        <p>Submit a concern through the existing CampusCare grievance form.</p>
+                        <a sec:authorize="isAnonymous()" href="/login" class="cc-step-link">Get started <i data-lucide="arrow-up-right"></i></a>
+                        <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/file-grievance}" class="cc-step-link">Get started <i data-lucide="arrow-up-right"></i></a>
+                        <a sec:authorize="isAuthenticated() and !hasRole('STUDENT')" href="/dashboard" class="cc-step-link">Open workspace <i data-lucide="arrow-up-right"></i></a>
+                    </article>
+                    <article class="cc-step-card" data-cc-carousel-slide>
+                        <div class="cc-step-top"><span>02</span><i data-lucide="clipboard-check"></i></div>
+                        <h3>Responsible review</h3>
+                        <p>Submitted grievances are made available through the appropriate existing administrative workflow.</p>
+                        <span class="cc-step-link cc-step-static">A structured review process</span>
+                    </article>
+                    <article class="cc-step-card" data-cc-carousel-slide>
+                        <div class="cc-step-top"><span>03</span><i data-lucide="route"></i></div>
+                        <h3>Track progress</h3>
+                        <p>Use your ticket details to follow the current grievance status.</p>
+                        <a href="#ticket-tracker" class="cc-step-link">Track a ticket <i data-lucide="arrow-up-right"></i></a>
+                    </article>
+                    </div>
+                </div>
+                <div class="cc-swiper-pagination" data-cc-carousel-pagination aria-label="Choose a process step"></div>
+            </div>
+        </section>
+
+        <section class="cc-community-section">
+            <div class="cc-section-kicker">One campus · Shared responsibility</div>
+            <h2 class="cc-editorial-heading">A platform for the<br><em>whole campus community.</em></h2>
+            <div class="cc-community-grid">
+                <article class="cc-community-card"><span class="cc-community-icon"><i data-lucide="graduation-cap"></i></span><h3>Students</h3><p>A clear place to submit concerns and follow grievance progress.</p></article>
+                <article class="cc-community-card"><span class="cc-community-icon"><i data-lucide="users"></i></span><h3>Faculty and staff</h3><p>A campus-wide approach to listening and responsible communication.</p></article>
+                <article class="cc-community-card"><span class="cc-community-icon"><i data-lucide="building-2"></i></span><h3>College administration</h3><p>Organised visibility into the grievances available to each authorised team.</p></article>
+                <article class="cc-community-card"><span class="cc-community-icon"><i data-lucide="house"></i></span><h3>Hostel administration</h3><p>A dedicated administrative workflow for hostel-related concerns.</p></article>
+            </div>
+        </section>
+
+        <section class="cc-commitment-section" aria-label="CampusCare commitment">
+            <div class="cc-commitment-image" aria-hidden="true"></div>
+            <div class="cc-commitment-copy">
+                <div class="cc-section-kicker">Our commitment</div>
+                <blockquote>“Every concern deserves attention. Every voice deserves to be heard.”</blockquote>
+                <span>CampusCare · GSSS Institute, Mysuru</span>
+            </div>
+        </section>
+
+        <section class="cc-access-section" id="ticket-tracker">
+            <div class="cc-section-kicker">Your campus · Your voice</div>
+            <h2>Your campus. Your voice.<br><em>Your CampusCare.</em></h2>
+            <p>Sign in to access your existing CampusCare portal, or look up a ticket using its reference ID.</p>
+            <div class="cc-access-actions">
+                <a sec:authorize="isAnonymous()" href="/login" class="cc-button cc-button-navy">Sign in to CampusCare <i data-lucide="arrow-up-right"></i></a>
+                <a sec:authorize="isAuthenticated()" href="/dashboard" class="cc-button cc-button-navy">Open CampusCare portal <i data-lucide="arrow-up-right"></i></a>
+            </div>
+            <form action="/track" method="GET" class="cc-ticket-form">
+                <label for="cc-ticket-id">Already have a ticket?</label>
+                <div class="cc-ticket-input-row">
+                    <input id="cc-ticket-id" type="text" name="ticketId" placeholder="Enter your ticket ID" required>
+                    <button type="submit" aria-label="Track ticket">Track status <i data-lucide="arrow-right"></i></button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="cc-public-footer" id="contact">
+        <div class="cc-footer-main">
+            <a class="cc-public-brand cc-footer-brand" href="/">
+                <span class="cc-brand-symbol" aria-hidden="true"><i data-lucide="landmark"></i></span>
+                <span class="cc-brand-copy"><strong>CampusCare</strong><small>GSSS Institute · Mysuru</small></span>
+            </a>
+            <div class="cc-footer-institution">
+                <strong>GSSS Institute of Engineering and Technology for Women</strong>
+                <a href="https://gsssietw.ac.in/" target="_blank" rel="noopener noreferrer">Official institutional website <i data-lucide="external-link"></i></a>
+            </div>
+            <div class="cc-footer-links"><a href="#home">Home</a><a href="#about">About</a><a href="#how-it-works">How it works</a><a sec:authorize="isAnonymous()" href="/login">Sign in</a><a sec:authorize="isAuthenticated()" href="/dashboard">Dashboard</a></div>
+        </div>
+        <div class="cc-footer-bottom"><span>© 2026 CampusCare. All rights reserved.</span><span>Built for a more connected campus community.</span></div>
+    </footer>
+
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+</html>

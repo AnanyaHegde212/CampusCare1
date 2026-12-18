@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="shell(role, active)">
+    <header class="cc-workspace-header cc-workspace-header--admin" data-cc-workspace-header>
+        <div class="cc-workspace-header__inner">
+            <a class="cc-workspace-brand" th:href="@{/dashboard}" aria-label="CampusCare dashboard">
+                <span class="cc-workspace-brand__mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5 12 4l9 5.5M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18M2 10h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="cc-workspace-brand__copy"><strong>CampusCare</strong><small>GSSS INSTITUTE · MYSURU</small></span>
+            </a>
+
+            <button type="button" class="cc-workspace-menu-toggle" data-admin-menu-toggle aria-controls="cc-admin-top-navigation" aria-expanded="false" aria-label="Open navigation">
+                <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+
+            <nav class="cc-workspace-nav" id="cc-admin-top-navigation" aria-label="Administrative workspace navigation">
+                <div class="cc-workspace-nav__items" th:if="${role == 'college'}">
+                    <a class="cc-workspace-nav__link" th:classappend="${active == 'overview'} ? ' is-active' : ''" th:href="@{/admin/college/dashboard}"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Department overview</span></a>
+                    <a class="cc-workspace-nav__link" href="#cc-admin-queue"><i data-lucide="inbox" aria-hidden="true"></i><span>Complaint queue</span></a>
+                    <a class="cc-workspace-nav__link" href="#cc-admin-queue"><i data-lucide="clock-3" aria-hidden="true"></i><span>Priority &amp; SLA</span></a>
+                </div>
+                <div class="cc-workspace-nav__items" th:if="${role == 'hostel'}">
+                    <a class="cc-workspace-nav__link" th:classappend="${active == 'overview'} ? ' is-active' : ''" th:href="@{/admin/hostel/dashboard}"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Hostel overview</span></a>
+                    <a class="cc-workspace-nav__link" href="#cc-admin-queue"><i data-lucide="inbox" aria-hidden="true"></i><span>Hostel queue</span></a>
+                    <a class="cc-workspace-nav__link" href="#cc-admin-queue"><i data-lucide="clock-3" aria-hidden="true"></i><span>Priority &amp; SLA</span></a>
+                </div>
+                <div class="cc-workspace-nav__items" th:if="${role == 'dept'}">
+                    <a class="cc-workspace-nav__link" th:classappend="${active == 'overview'} ? ' is-active' : ''" th:href="@{/dept-admin/dashboard}"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Department overview</span></a>
+                    <a class="cc-workspace-nav__link" href="#cc-admin-queue"><i data-lucide="list-checks" aria-hidden="true"></i><span>Assigned queue</span></a>
+                    <a class="cc-workspace-nav__link" href="#cc-admin-queue"><i data-lucide="users" aria-hidden="true"></i><span>Shared admin cases</span></a>
+                </div>
+                <div class="cc-workspace-nav__items" th:if="${role == 'super' or role == 'queue'}">
+                    <a class="cc-workspace-nav__link" th:classappend="${active == 'overview'} ? ' is-active' : ''" th:href="@{/super-admin/dashboard}"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Institution overview</span></a>
+                    <a class="cc-workspace-nav__link" th:classappend="${active == 'queue'} ? ' is-active' : ''" th:href="@{/admin/grievances}"><i data-lucide="inbox" aria-hidden="true"></i><span>Institution queue</span></a>
+                    <a class="cc-workspace-nav__link" th:if="${role == 'super'}" href="#cc-super-admin-analytics"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>Analytics</span></a>
+                </div>
+            </nav>
+
+            <div class="cc-workspace-actions">
+                <div class="cc-workspace-user" aria-label="Signed-in administrator">
+                    <span class="cc-workspace-avatar" aria-hidden="true">A</span>
+                    <span class="cc-workspace-user__copy">
+                        <strong th:text="${adminUsername != null ? adminUsername : (role == 'super' or role == 'queue' ? 'Super Administrator' : 'Administrator')}">Administrator</strong>
+                        <small th:text="${role == 'college' ? adminDepartment : (role == 'hostel' ? 'Hostel Admin' : (role == 'dept' ? adminDepartment : (role == 'queue' ? 'Institution queue' : 'Super Admin')))}">Admin role</small>
+                    </span>
+                </div>
+                <a class="cc-workspace-home" th:href="@{/}" aria-label="CampusCare home"><i data-lucide="house" aria-hidden="true"></i><span>Home</span></a>
+                <form th:action="@{/logout}" method="post" class="cc-workspace-logout-form">
+                    <button type="submit" class="cc-workspace-logout"><i data-lucide="log-out" aria-hidden="true"></i><span>Logout</span></button>
+                </form>
+            </div>
+        </div>
+    </header>
+</th:block>
+</body>
+</html>

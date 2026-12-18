@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Track Ticket - CampusCare</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Nunito Sans', 'sans-serif'] },
+                    colors: { brand: '#FF5845', brandDark: '#164C38', surface: '#F9F5EF' }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" th:href="@{/css/campuscare-theme.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-pages.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/campuscare-coral-botanical.css}">
+    <link rel="stylesheet" th:href="@{/css/campuscare-final-polish.css}">
+</head>
+<body class="cc-track-ticket-page bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col items-center py-12 px-4 sm:px-6">
+
+    <a href="/" class="flex items-center gap-2 text-brand font-bold mb-8 hover:text-brandDark transition-colors">
+        <i data-lucide="arrow-left" class="w-5 h-5"></i> Back to Home
+    </a>
+
+    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 p-6 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+                <i data-lucide="search" class="w-6 h-6 text-brand"></i> Track Ticket Status
+            </h2>
+            <div th:if="${ticket != null and ticket.isEscalated()}" class="flex items-center gap-1.5 px-3 py-1 bg-rose-100 text-rose-700 font-extrabold text-xs rounded-full border border-rose-200 animate-pulse">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> ESCALATED
+            </div>
+        </div>
+
+        <div class="p-8">
+            <div th:if="${error}" class="bg-red-50 text-red-700 p-4 rounded-xl border border-red-200 font-bold flex items-center gap-3">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i> <span th:text="${error}"></span>
+            </div>
+
+            <div th:if="${ticket != null}">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black text-slate-500 bg-slate-100 px-3 py-1 rounded-md tracking-wider">#CC-[[${ticket.id}]]</span>
+                            <span th:if="${ticket.isEscalated()}" class="text-xs font-black text-rose-600 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-md">ESCALATED PRIORITY</span>
+                        </div>
+                        <h3 class="text-3xl font-extrabold text-slate-900 mt-2 mb-1" th:text="${ticket.title}">Title</h3>
+                        <p class="text-slate-500 font-medium" th:text="${ticket.category}">Category</p>
+                    </div>
+                    <div class="text-right">
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'PENDING'}" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">PENDING</span>
+                        <span th:if="${ticket.status != null and (ticket.status.name() == 'IN_PROGRESS' || ticket.status.name() == 'ASSIGNED' || ticket.status.name() == 'ESCALATED')}" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-700">IN PROGRESS</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'UNDER_INVESTIGATION'}" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">UNDER INVESTIGATION</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'ACTION_TAKEN'}" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-700 border border-amber-200">ACTION TAKEN</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'AWAITING_VERIFICATION'}" class="px-4 py-2 rounded-xl text-sm font-bold bg-purple-50 text-purple-700">ACTION REQUIRED</span>
+                        <span th:if="${ticket.status != null and ticket.status.name() == 'RESOLVED'}" class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700">RESOLVED</span>
+                    </div>
+                </div>
+
+                <!-- Confidential Administrative Banner -->
+                <div th:if="${ticket.isAdministrative() and ticket.isReviewerOnly()}" class="mb-6 p-4 rounded-2xl bg-indigo-950 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-indigo-800 shadow-md">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-indigo-400 flex-shrink-0"></i>
+                        <div>
+                            <h4 class="font-extrabold text-sm">Confidential Administrative Grievance</h4>
+                            <p class="text-xs text-indigo-200">Supervised independently by Review Board. Strictly isolated from accused personnel.</p>
+                        </div>
+                    </div>
+                    <span class="text-xs bg-indigo-500/30 text-indigo-300 border border-indigo-400/40 px-3 py-1 rounded-full font-bold w-fit">CONFIDENTIAL</span>
+                </div>
+
+                <!-- Priority & SLA Assessment Status -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">Priority Assessment</span>
+                        <div>
+                            <span th:if="${ticket.priority == null}" class="font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-lg text-xs inline-block">
+                                Under Assessment (Pending Review)
+                            </span>
+                            <span th:if="${ticket.priority != null and ticket.priority.name() == 'CRITICAL'}" class="font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-lg text-xs inline-block">
+                                Critical (24h SLA)
+                            </span>
+                            <span th:if="${ticket.priority != null and ticket.priority.name() == 'HIGH'}" class="font-bold text-orange-700 bg-orange-100 px-2.5 py-1 rounded-lg text-xs inline-block">
+                                High (2 Days SLA)
+                            </span>
+                            <span th:if="${ticket.priority != null and ticket.priority.name() == 'MEDIUM'}" class="font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg text-xs inline-block">
+                                Medium (5 Days SLA)
+                            </span>
+                            <span th:if="${ticket.priority != null and ticket.priority.name() == 'LOW'}" class="font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg text-xs inline-block">
+                                Low (7 Days SLA)
+                            </span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">SLA Target Resolution</span>
+                        <div class="text-sm font-black text-slate-800" th:if="${ticket.slaDeadline != null}" th:text="${#temporals.format(ticket.slaDeadline, 'dd MMM yyyy, HH:mm')}">
+                            28 Nov 2026, 14:00
+                        </div>
+                        <div class="text-xs text-amber-600 font-medium italic" th:if="${ticket.slaDeadline == null}">
+                            SLA deadline established upon administrator priority review
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Administrative Details Card (if applicable) -->
+                <div th:if="${ticket.isAdministrative()}" class="bg-indigo-50/40 rounded-2xl p-6 border border-indigo-100 mb-6">
+                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-4 h-4 text-indigo-600"></i> Administrative Issue Particulars
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div th:if="${ticket.administrativeDepartment}">
+                            <span class="text-slate-500 block">Department:</span>
+                            <strong class="text-slate-800" th:text="${ticket.administrativeDepartment}"></strong>
+                        </div>
+                        <div th:if="${ticket.concernCategory}">
+                            <span class="text-slate-500 block">Concern Category:</span>
+                            <strong class="text-slate-800" th:text="${ticket.concernCategory}"></strong>
+                        </div>
+                        <div th:if="${ticket.accusedAdminName}">
+                            <span class="text-slate-500 block">Accused Official:</span>
+                            <strong class="text-slate-800" th:text="${ticket.accusedAdminName + (ticket.accusedAdminDesignation != null ? ' (' + ticket.accusedAdminDesignation + ')' : '')}"></strong>
+                        </div>
+                        <div th:if="${ticket.incidentDate != null}">
+                            <span class="text-slate-500 block">Incident Date & Location:</span>
+                            <strong class="text-slate-800">
+                                [[${ticket.incidentDate}]] <span th:if="${ticket.incidentLocation}">- [[${ticket.incidentLocation}]]</span>
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="relative py-6 mb-8">
+                    <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-100 -translate-y-1/2 rounded-full"></div>
+                    
+                    <!-- Dynamic Progress Fill -->
+                    <div class="absolute top-1/2 left-0 h-1 -translate-y-1/2 rounded-full transition-all duration-500 bg-brand"
+                         th:style="'width: ' + (${ticket.status != null and ticket.status.name() == 'PENDING'} ? '0%' : (${ticket.status != null and ticket.status.name() == 'RESOLVED'} ? '100%' : '50%'))">
+                    </div>
+
+                    <div class="relative flex justify-between">
+                        <!-- Step 1 -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm text-white bg-brand shadow-sm">1</div>
+                            <span class="text-xs font-bold mt-2 text-slate-900">Submitted</span>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors"
+                                 th:classappend="${ticket.status != null and ticket.status.name() != 'PENDING'} ? 'bg-brand text-white' : 'bg-white text-slate-400 border-2 border-slate-200'">2</div>
+                            <span class="text-xs font-bold mt-2" th:classappend="${ticket.status != null and ticket.status.name() != 'PENDING'} ? 'text-slate-900' : 'text-slate-400'">Under Review</span>
+                        </div>
+                        
+                        <!-- Step 3 -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-colors"
+                                 th:classappend="${ticket.status != null and ticket.status.name() == 'RESOLVED'} ? 'bg-brand text-white' : 'bg-white text-slate-400 border-2 border-slate-200'">3</div>
+                            <span class="text-xs font-bold mt-2" th:classappend="${ticket.status != null and ticket.status.name() == 'RESOLVED'} ? 'text-slate-900' : 'text-slate-400'">Resolved</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details block -->
+                <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 mb-6">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</h4>
+                    <p class="text-slate-800 text-sm leading-relaxed" th:text="${ticket.description}">Description</p>
+                </div>
+
+                <!-- Student Visible Progress Update Notes -->
+                <div th:if="${ticket.studentUpdateNotes != null and !ticket.studentUpdateNotes.isEmpty()}" class="bg-blue-50/70 rounded-2xl p-6 border border-blue-200 mb-6 shadow-sm">
+                    <h4 class="text-xs font-bold text-blue-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                        <i data-lucide="message-square" class="w-4 h-4 text-blue-600"></i> Official Progress Update
+                    </h4>
+                    <p class="text-slate-800 text-sm leading-relaxed" th:text="${ticket.studentUpdateNotes}"></p>
+                </div>
+
+                <!-- ATTACHMENT SECTION 1: Student Issue Evidence -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 mb-6 shadow-sm">
+                    <h4 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i data-lucide="image" class="w-4 h-4 text-brand"></i> Student Issue Evidence
+                    </h4>
+                    
+                    <div th:if="${#lists.isEmpty(ticket.studentEvidenceAttachments)}" class="text-slate-400 text-xs italic">
+                        No initial photographic or document evidence was uploaded for this ticket.
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(ticket.studentEvidenceAttachments)}" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                        <div th:each="att : ${ticket.studentEvidenceAttachments}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-brand transition bg-slate-50">
+                            <!-- Image Thumbnail -->
+                            <div th:if="${att.isImage()}" class="w-16 h-16 rounded-lg overflow-hidden border border-slate-200 flex-shrink-0 bg-slate-200">
+                                <a th:href="@{/attachments/{id}(id=${att.id})}" target="_blank">
+                                    <img th:src="@{/attachments/{id}(id=${att.id})}" alt="Evidence Thumbnail" class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
+                                </a>
+                            </div>
+
+                            <!-- PDF / Doc Icon -->
+                            <div th:unless="${att.isImage()}" class="w-16 h-16 rounded-lg bg-rose-50 border border-rose-100 flex items-center justify-center flex-shrink-0 text-rose-600">
+                                <i data-lucide="file-text" class="w-8 h-8"></i>
+                            </div>
+
+                            <div class="overflow-hidden flex-grow">
+                                <p class="text-xs font-bold text-slate-800 truncate" th:text="${att.originalFileName}">filename.png</p>
+                                <p class="text-[11px] text-slate-500" th:text="${att.formattedFileSize}">1.2 MB</p>
+                                <a th:href="@{/attachments/{id}(id=${att.id})}" target="_blank" class="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline mt-1">
+                                    <i data-lucide="external-link" class="w-3 h-3"></i> View Evidence
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ATTACHMENT SECTION 2: Resolver Proof -->
+                <div th:if="${(ticket.status != null and (ticket.status.name() == 'AWAITING_VERIFICATION' or ticket.status.name() == 'RESOLVED')) or !#lists.isEmpty(ticket.resolverProofAttachments)}" 
+                     class="bg-emerald-50/50 rounded-2xl p-6 border border-emerald-200 mb-6 shadow-sm">
+                    <h4 class="text-sm font-extrabold text-emerald-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Department Resolution Proof
+                    </h4>
+
+                    <div th:if="${#lists.isEmpty(ticket.resolverProofAttachments)}" class="text-emerald-700/70 text-xs italic">
+                        No resolution proof files uploaded by the department resolver.
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(ticket.resolverProofAttachments)}" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                        <div th:each="att : ${ticket.resolverProofAttachments}" class="flex items-center gap-3 p-3 rounded-xl border border-emerald-200 hover:border-emerald-500 transition bg-white">
+                            <!-- Image Thumbnail -->
+                            <div th:if="${att.isImage()}" class="w-16 h-16 rounded-lg overflow-hidden border border-emerald-100 flex-shrink-0 bg-slate-100">
+                                <a th:href="@{/attachments/{id}(id=${att.id})}" target="_blank">
+                                    <img th:src="@{/attachments/{id}(id=${att.id})}" alt="Resolution Proof" class="w-full h-full object-cover hover:scale-105 transition-transform duration-200">
+                                </a>
+                            </div>
+
+                            <!-- PDF / Doc Icon -->
+                            <div th:unless="${att.isImage()}" class="w-16 h-16 rounded-lg bg-emerald-100/50 border border-emerald-200 flex items-center justify-center flex-shrink-0 text-emerald-700">
+                                <i data-lucide="file-check" class="w-8 h-8"></i>
+                            </div>
+
+                            <div class="overflow-hidden flex-grow">
+                                <p class="text-xs font-bold text-slate-800 truncate" th:text="${att.originalFileName}">repair_receipt.pdf</p>
+                                <p class="text-[11px] text-slate-500" th:text="${att.formattedFileSize}">520 KB</p>
+                                <a th:href="@{/attachments/{id}(id=${att.id})}" target="_blank" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:underline mt-1">
+                                    <i data-lucide="download" class="w-3 h-3"></i> View Resolution Proof
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remarks / Audit Note -->
+                <div th:if="${ticket.actionTakenRemarks != null || ticket.resolutionNotes != null}" class="bg-slate-50 rounded-2xl p-6 border border-slate-200 mb-6">
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Resolution Remarks & System Audit</h4>
+                    <p th:if="${ticket.actionTakenRemarks != null}" class="text-slate-800 text-sm leading-relaxed mb-2" th:text="${ticket.actionTakenRemarks}"></p>
+                    <p th:if="${ticket.resolutionNotes != null}" class="text-slate-600 text-xs whitespace-pre-line font-mono bg-slate-100 p-3 rounded-lg" th:text="${ticket.resolutionNotes}"></p>
+                    <p th:if="${ticket.status != null and ticket.status.name() == 'RESOLVED'}" class="text-emerald-700 text-xs mt-3 flex items-center gap-1 font-semibold">
+                        <i data-lucide="clock" class="w-4 h-4"></i> Resolution Time: <span th:text="${ticket.resolutionTimeFormatted}"></span>
+                    </p>
+                </div>
+
+            </div>
+            
+            <!-- Quick New Search -->
+            <div th:if="${ticket == null}" class="mt-4">
+                <form action="/track" method="GET" class="flex flex-col sm:flex-row gap-3 w-full">
+                    <div class="relative flex-grow">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="hash" class="w-4 h-4 text-slate-400"></i>
+                        </div>
+                        <input type="text" name="ticketId" placeholder="e.g. CC-1024 or 1024" class="w-full pl-10 pr-4 py-3.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-brand focus:border-brand focus:outline-none text-slate-900 placeholder-slate-400 font-medium bg-slate-50" required>
+                    </div>
+                    <button type="submit" class="px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
+                        Track Status
+                    </button>
+                </form>
+            </div>
+            
+        </div>
+    </div>
+    <script>lucide.createIcons();</script>
+    <script defer th:src="@{/js/campuscare-ui.js}"></script>
+</body>
+</html>
